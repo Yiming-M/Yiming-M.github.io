@@ -16,200 +16,163 @@ source: "随笔/手撕 DINOv3/手撕 DINOv3 ：01 – 摘要与引言.md"
 
 ## Before we begin
 
-Since its release in August 2025, [[(2025 arXiv) DINOv3|DINOv3]] seems to have gained an overwhelming advantage across every area of computer vision. Although the authors say its pre-training dataset — LVD-1689M — comes mainly from public Instagram posts (most of which are probably natural images), I've found that its linear probing performance on medical images is seriously strong too 💪! I tried X-ray (RSNA-Pneumonia image classification), ultrasound (BUSI lesion segmentation), CT (AbdomenCT-1K 3D organ segmentation) and MRI (PI-CAI lesion detection). Across all of these tasks, DINOv3 held its own pretty well. And that's how DINOv3 turned me into a fan. So I figured I might as well start a series and take notes as I read the paper.
+Since [[(2025 arXiv) DINOv3|DINOv3]] burst onto the scene in August 2025, it has pretty much torn through every corner of computer vision, playing in a different league altogether. Even more interesting: although the authors explicitly state that its main pre-training dataset, **LVD-1689M**, was carefully curated from roughly 17 billion images from public Instagram posts (probably wall-to-wall cats, dogs, landscapes and influencer snapshots), I ran a round of linear probing on **medical images** just to see what would happen, and my jaw hit the floor — the performance is unexpectedly strong 💪!
+
+From X-ray (RSNA-Pneumonia image classification) and ultrasound (BUSI lesion segmentation) all the way through to CT (AbdomenCT-1K 3D organ segmentation) and MRI (PI-CAI lesion detection), across all four modalities DINOv3 handled everything without breaking a sweat, each result more impressive than the last. That kind of serious capability turned me into an instant fan. So I figured I might as well start a long-running series, working through the paper and taking notes as I go, to see what secret ingredients Meta's deep-learning alchemists threw into the cauldron.
 
 ![[AQNSeRC9WFZk11lhl4BUzaQZh4Lj5jQ5OEVMB2iJLKoj9wSYZWhbWhuqEeEbYx6XgOSacjknkoLJNNR8YgZGaKRI.mp4]]
 
 ## Abstract
 
-The abstract first explains why Self-Supervised Learning (SSL) is easy to scale up (because the images don't need to be annotated), then points out the two kinds of images the paper focuses on — natural images and aerial images.
+The abstract opens by setting a lofty tone for Self-Supervised Learning (SSL): no human drudgery spent labelling images, making it a natural fit for scaling both data and models to the extreme; right after that, it lays out the spectrum of imagery covered by this single algorithm — stretching all the way from everyday **natural images** to **aerial/satellite images** taken from the sky.
 
-Then the authors start blowing their own trumpet. "a major milestone" (OK, no objection from me), "simple yet effective" (no objection whatsoever to the effective part, but is DINOv3 really simple?).
+With the scene set, academia's staple "blowing your own trumpet" segment arrives right on cue. First, the authors stamp their own work as `"a major milestone"` (fair enough — given how well it performed on medical images, I'll let that slide), followed immediately by that classic paper cliché: `"simple yet effective"` — hold on, I'm 100% on board with the effective part, but looking at a massive pipeline involving curating 17 billion images, custom optimisation for a 7B model, Gram anchoring and parallel multi-student distillation, you call that **simple**? Meta's idea of "simple" probably lives in a different dimension from an ordinary lab's.
 
-Next, it lays out the paper's contributions:
-
-1. **Bigger and stronger**: more data, bigger model.
-2. **Introducing Gram anchoring**: fixes the problem of dense features getting worse after long training. In the paper, ImageNet classification is still climbing while VOC segmentation has already started losing points.
-3. **After-sales service**: after training the 7B-parameter monster, some adjustments for high resolution, smaller models and text alignment.
+Jokes aside, the three core contributions laid out in the abstract are crisp and to the point:
+1. **Bigger and stronger (Scaling)**: a larger data pool with a much more deliberate curation recipe, plus model size cranked all the way up, with optimisations along the way to keep training stable.
+2. **Introducing Gram anchoring**: hits straight at a chronic headache that has plagued the SSL community for years — after long training on large models, dense feature maps grow blurrier and degrade further as training goes on. The starkest casualty in the paper: ImageNet classification accuracy is still marching upwards while Pascal VOC semantic segmentation next door has already started quietly losing points.
+3. **Thoughtful after-sales service (Post-hoc Strategies)**: spoiler alert, the main backbone is a 7-billion-parameter (7B) VRAM killer; after training this behemoth, the authors bundle in a combo of post-processing steps — high-resolution adaptation, distillation into smaller models and text alignment — built around the motto: "We'll train the monster; you just grab the compact version and go."
 
 ## Introduction
 
-Self-supervised learning (SSL) is an effective way to train visual foundation models ("FMs" for short). It finds training signals directly in image pixels, using patterns that often appear together in images. For example, in a photo of a face, the eyebrows, eyes, nose and mouth usually have a fairly fixed spatial relationship.
+The introduction cuts straight to the chase: self-supervised learning (SSL) is a top-notch way to train visual foundation models (affectionately known as "FMs" in the field). Without touching human annotations, it squeezes training signals directly out of raw pixels, relying on **natural co-occurrences** in the visual world — for example, in a photo of a face, the spatial arrangement of eyebrows, eyes, nose and mouth is practically baked into the laws of physics.
 
 ![[Pasted image 20261113103656.png|An image of a beautiful woman generated by ChatGPT in the style of Darren Coffield's Masters of Reality series.|320]]
 
-Take that face photo: if there's only the image, with no caption, and nobody has ever labelled it, can it be used for training?
-- **Fully supervised learning** (e.g. [[(2023 ICML) Scaling Vision Transformers to 22 Billion Parameters|ViT-22B]]) needs class labels first.
-- **Text-based weakly supervised learning** (e.g. [[(2021 ICML) Learning Transferable Visual Models From Natural Language Supervision|CLIP]] and [[(2025 NeurIPS) Perception Encoder The best visual embeddings are not at the output of the network|Perception Encoder]]) uses image–text pairs, so you at least need a piece of text that goes with the image.
-But self-supervised learning doesn't need any of that crap. There are loads of tricks you can play, e.g. masking a small patch of the eye and having the model predict that patch's features from the eyelashes and eyelid showing around it. That way, a huge pile of photos that never had captions or labels can also be used for pre-training.
+Take that face photo above as an example. Suppose all you have is this clean image — nobody has written a caption for it, and nobody has given it a class label. Can you still use it for pre-training?
 
-Another advantage of self-supervised learning is that it doesn't aim to optimise a specific task (such as classification, segmentation, detection and so on) (PS: there's still a pretext task, and how good that pretext task is directly determines the quality of the model after self-supervised learning). Then the authors go on to praise their previous work, [[(2024 TMLR) DINOv2 Learning Robust Visual Features without Supervision|DINOv2]], saying how strong its linear probing performance is, blah blah. Next, the authors list several examples of using self-supervised learning on scientific data, four of which use DINOv2.
-- **Histopathology**. [[(2024 Nature Medicine) A foundation model for clinical-grade computational pathology and rare cancers detection|Virchow]] uses DINOv2's training method, cutting about 1.5 million pathology slides into small tiles to train its own ViT. For cancer detection, the tile features from the same specimen are then aggregated.
-- **Biology**. [[(2025 Scientific Reports) Self-supervision advances morphological profiling by unlocking powerful image representations|Kim et al.]] use the original [[(2021 ICCV) Emerging Properties in Self-Supervised Vision Transformers|DINO]], [[(2020 ICML) A Simple Framework for Contrastive Learning of Visual Representations|SimCLR]] and [[(2022 CVPR) Masked Autoencoders Are Scalable Vision Learners|MAE]] to learn morphological features from cell microscopy images.
-- **Medical imaging**. [[(2025 Nature Machine Intelligence) Exploring scalable medical image encoders beyond text supervision|RAD-DINO]] starts from pre-trained DINOv2 ViT-B weights and continues self-supervised training on chest X-rays.
-- **Remote sensing**. [[(2022 NeurIPS) SatMAE Pre-training Transformers for Temporal and Multi-Spectral Satellite Imagery|SatMAE]] ~~has zilch to do with the DINO family of models~~ uses MAE, masking part of a satellite image and then reconstructing it. [[(2024 RSE) Very high resolution canopy height maps from RGB imagery using self-supervised vision transformer and convolutional decoder trained on aerial lidar|Tolan et al.]] use DINOv2's method to pre-train an encoder on 18 million satellite images, then freeze it and use airborne lidar data to train a decoder that predicts canopy height.
-- **Astronomy**. [[(2024 MNRAS) AstroCLIP A Cross-Modal Foundation Model for Galaxies|AstroCLIP]] trains a galaxy image encoder with a modified DINOv2 method, then aligns the image features with the spectral features of the same galaxy.
-- **High-energy particle physics**. [[(2022 SciPost Physics) Symmetries, safety, and self-supervision|JetCLR]] uses contrastive learning to learn features from simulated particle jets. The authors put it here to ~~pad out the list~~ give an example of self-supervised learning in high-energy particle physics.
+- **Fully supervised learning** (e.g. [[(2023 ICML) Scaling Vision Transformers to 22 Billion Parameters|ViT-22B]]) waves you off straight away: no class labels? Then I'm on strike.
+- **Text-based weakly supervised learning** (e.g. [[(2021 ICML) Learning Transferable Visual Models From Natural Language Supervision|CLIP]] and [[(2025 NeurIPS) Perception Encoder The best visual embeddings are not at the output of the network|Perception Encoder]]) is a bit less fussy, yet still lives on image–text pairs: at least give me a piece of text that matches the image, yeah?
+
+But self-supervised learning doesn't fuss over any of that crap. Give it an image and you can play all sorts of tricks — for instance, masking out a small patch over the eye and forcing the model to stare at the exposed eyelashes and eyelid around it to guess the features of the hidden patch (we'll unpack all the inventive ways people design these tasks in the next post's literature review). Thanks to this knack for setting its own homework, the vast piles of raw images across the internet and scientific instruments — with neither captions nor labels — can finally be harvested for free as pre-training fuel.
+
+SSL has another advantage that downstream practitioners absolutely love: **it isn't tailored to any single specific task (classification, segmentation, detection and so on)** (of course, the pretext task itself still has to be carefully designed — how well you craft it directly decides whether the trained model comes out a grandmaster or artificial stupidity). Precisely because it doesn't play favourites, the general-purpose representations it learns are both robust to distribution shift and capable of capturing global semantics alongside local geometry.
+
+At this point, the authors naturally pull out their predecessor [[(2024 TMLR) DINOv2 Learning Robust Visual Features without Supervision|DINOv2]] for a hefty round of praise — the gist being: look at my big brother, **freeze the entire backbone without fine-tuning a single weight**, and a single set of general-purpose features can still pull duty across tasks and domains, with absurdly strong linear probing and all sorts of complex understanding performance, blah blah.
+
+To prove that "SSL saves the day whenever metadata is absent" isn't empty boasting, the authors reel off six success stories from hardcore scientific domains — and if you count them up, a full **four** of them ride straight on DINOv2's coat-tails:
+
+- **Histopathology**. [[(2024 Nature Medicine) A foundation model for clinical-grade computational pathology and rare cancers detection|Virchow]] lifts DINOv2's training recipe straight off the shelf, slicing roughly 1.5 million whole-slide pathology images (WSIs) into massive numbers of small tiles to pre-train a ViT. For cancer detection, all tile features from the same specimen are aggregated to make a diagnosis, nailing even rare cancers.
+- **Biology**. [[(2025 Scientific Reports) Self-supervision advances morphological profiling by unlocking powerful image representations|Kim et al.]] pit the original [[(2021 ICCV) Emerging Properties in Self-Supervised Vision Transformers|DINO]], [[(2020 ICML) A Simple Framework for Contrastive Learning of Visual Representations|SimCLR]] and [[(2022 CVPR) Masked Autoencoders Are Scalable Vision Learners|MAE]] head-to-head on cell microscopy images (Cell Painting) to extract cellular morphological features (and in the end, the top contender beating traditional pipelines was still DINO).
+- **Medical imaging**. [[(2025 Nature Machine Intelligence) Exploring scalable medical image encoders beyond text supervision|RAD-DINO]] takes the "standing on the shoulders of giants to keep brewing" route: starting directly from pre-trained DINOv2 ViT-B weights, it continues image-only self-supervised training on huge volumes of chest X-rays, ditching radiology report text and still putting up a serious fight.
+- **Remote sensing**. Two papers are listed here: [[(2022 NeurIPS) SatMAE Pre-training Transformers for Temporal and Multi-Spectral Satellite Imagery|SatMAE]] ~~has zilch to do with the DINO family of models~~ goes the MAE route, learning features by masking and reconstructing multi-spectral/temporal satellite imagery; meanwhile, [[(2024 RSE) Very high resolution canopy height maps from RGB imagery using self-supervised vision transformer and convolutional decoder trained on aerial lidar|Tolan et al.]] are genuine "family" (their core team sits right there on the DINOv3 author list — a cheeky bit of self-promotion) — using DINOv2's method to pre-train an encoder on 18 million satellite images, then freezing it outright and training just a decoder on airborne LiDAR data to predict forest canopy height.
+- **Astronomy**. [[(2024 MNRAS) AstroCLIP A Cross-Modal Foundation Model for Galaxies|AstroCLIP]] first trains a galaxy image encoder with a heavily tweaked DINOv2 recipe, then aligns the galaxy's optical image features with the spectral features of the same galaxy in a shared latent space — taking visual SSL all the way to the stars.
+- **High-energy particle physics**. [[(2022 SciPost Physics) Symmetries, safety, and self-supervision|JetCLR]] doesn't even bother with conventional pixel images, instead applying contrastive learning directly to simulated particle jets combined with physical symmetries. Bringing it in as the closing act is ostensibly meant to show a hardcore crossover of SSL into high-energy particle physics, though there's a bit of ~~padding the roster for cosmic-scale prestige~~ making the point that "as long as there are no labels — from cells to galaxies to elementary particles — SSL has got the whole lot covered".
 
 ```ad-rem
 title: 🍉 A tangent: is the DINO team doing version updates too?
 collapse: closed
 
-Having studied the technical evolution of DINOv2 and DINOv3, why not dig into the team of authors behind them as well? After all, model architectures get upgraded and training data gets expanded, **and research team line-ups change too — and the story may be even better than the papers.**
+Staring purely at architectural upgrades and surging compute from DINOv2 to DINOv3 gets a bit dry. Why not poke through the author list behind them as well? Models iterate and datasets grow, **and research teams quietly reshuffle their line-ups too — and the behind-the-scenes story is often even better than the ablation studies in the paper.**
 
-**🦖 Act I: The model got upgraded, and so did the author line-up**
+**🦖 Act I: The model self-distils, and the old hands mentor the newcomers**
 
-In 2021, the original DINO burst onto the scene, with **Mathilde Caron** as first author, backed by a host of computer vision veterans such as Hervé Jégou, Julien Mairal, Piotr Bojanowski and Armand Joulin.
+When the original DINO burst onto the scene in 2021, the first author was **Mathilde Caron**, backed by a line-up of CV veterans including Hervé Jégou, Julien Mairal, Piotr Bojanowski and Armand Joulin. By DINOv2 in 2023, the three co-first authors had become [**Maxime Oquab**](https://scholar.google.com/citations?user=5vteYV8AAAAJ), [**Timothée Darcet**](https://scholar.google.com/citations?user=G4qOJQEAAAAJ) and [**Théo Moutakanni**](https://scholar.google.com/citations?user=nN2MKGwAAAAJ). Then by DINOv3 in 2025, the five lead players out front (who also make up all five corresponding authors) refreshed once again to [**Oriane Siméoni**](https://scholar.google.com/citations?user=PC7ELtEAAAAJ), [**Huy V. Vo**](https://scholar.google.com/citations?user=gIf5VqUAAAAJ), [**Maximilian Seitzer**](https://scholar.google.com/citations?user=3eo5KlIAAAAJ), [**Federico Baldassarre**](https://scholar.google.com/citations?user=0iy5EucAAAAJ) and [**Maxime Oquab**](https://scholar.google.com/citations?user=5vteYV8AAAAJ).
 
-By DINOv2 in 2023, the three co-first authors had become [**Maxime Oquab**](https://scholar.google.com/citations?user=5vteYV8AAAAJ), [**Timothée Darcet**](https://scholar.google.com/citations?user=G4qOJQEAAAAJ) and [**Théo Moutakanni**](https://scholar.google.com/citations?user=nN2MKGwAAAAJ).
+Interestingly, **DINOv2 and DINOv3 both happen to have 26 authors, yet only 12 overlap** — a squad overhaul on par with a top football club swapping out half its starting XI and still defending the title next season. Look closely at the roster and the secret is obvious: Maxime Oquab has held down the front row for two generations running, Huy V. Vo stepped up from fourth author on v2 to carrying the torch on v3, and even the other two co-first authors from v2 are still on the list holding the line; meanwhile, three-generation veterans [**Piotr Bojanowski**](https://scholar.google.com/citations?user=lJ_oh2EAAAAJ), [**Hervé Jégou**](https://scholar.google.com/citations?user=1lcY2z4AAAAJ) and Julien Mairal have been rock-solid from start to finish. It looks like the DINO family's secret weapon isn't just **Self-Distillation** inside the model, but also a finely honed "intergenerational distillation" of team expertise. (Of course, paper author order can't be equated directly with organisational seniority, but tracing down the list, this team's lineage is remarkably clear.)
 
-Then with DINOv3 in 2025, the first five authors changed to [**Oriane Siméoni**](https://scholar.google.com/citations?user=PC7ELtEAAAAJ), [**Huy V. Vo**](https://scholar.google.com/citations?user=gIf5VqUAAAAJ), [**Maximilian Seitzer**](https://scholar.google.com/citations?user=3eo5KlIAAAAJ), [**Federico Baldassarre**](https://scholar.google.com/citations?user=0iy5EucAAAAJ) and [**Maxime Oquab**](https://scholar.google.com/citations?user=5vteYV8AAAAJ).
+**🥐 Act II: Following the trail, this dinosaur turns out to hold a French passport**
 
-Interestingly, **the DINOv2 and DINOv3 papers each have 26 authors, but only 12 overlap**. A line-up refresh on that scale feels rather like a football team that has swapped out half its starting XI yet is still a title contender.
+Dig one layer deeper into the authors' CVs and an unmistakable geographical pattern surfaces: **the core firepower of the DINO series has been rooted in Meta FAIR Paris (Meta's Paris lab for fundamental AI research) from day one.** Founded in 2015, this lab is Meta's flagship European research stronghold, and as far back as [an official post in June 2023](https://about.fb.com/news/2023/06/a-spotlight-on-the-four-emea-tech-hubs-pioneering-metas-ai-research-around-the-world/), Meta specifically singled out DINOv2 as the poster child of its Paris branch. So DINO was never parachuted in from Silicon Valley — it has had pure Parisian blood in its veins from birth.
 
-Look closely at the list, though, and you'll notice that Maxime Oquab has stayed near the front for two generations in a row, and senior researchers such as [**Piotr Bojanowski**](https://scholar.google.com/citations?user=lJ_oh2EAAAAJ) and [**Hervé Jégou**](https://scholar.google.com/citations?user=1lcY2z4AAAAJ) have been there throughout.
+Even better are the old ties linking the team members. DINOv3's first author, Oriane, and second author, Huy, had already teamed up back in 2021 on [[(2021 BMVC) Localizing Objects with Self-Supervised Transformers and no Labels|LOST]] — at the time, both collaborated with Paris-based autonomous-driving research lab Valeo.ai, and LOST itself used the original DINO's self-supervised features for label-free object localisation. In other words, **long before DINOv2 was even a glint in anyone's eye, DINOv3's two top leads were already cooking up projects with the original DINO.** And the coincidence doesn't stop there: in 2022, Oriane was invited to sit on Huy's PhD defence committee; in September 2024, she officially joined the DINO team at Meta FAIR, and the very next year she delivered DINOv3 as first author. From Valeo.ai to Meta FAIR, from LOST to DINOv3, Paris's self-supervised vision circle really runs on "after all the twists and turns, it's still you".
 
-It seems DINO's secret isn't just Self-Distillation, but also a rather well-established "old hands mentor the newcomers" system.
+**🧀 Act III: A farewell post that accidentally lifted the curtain on the dinosaur keepers' daily life**
 
-Of course, author order on a paper can't be equated directly with organisational status or size of contribution, but from the angle of how the team has evolved, you can certainly spot plenty of interesting clues.
+The trajectory of DINOv3's fourth author, Federico Baldassarre, reads like a story in its own right. He originally did his PhD at KTH Royal Institute of Technology in Sweden before moving specifically to Paris in September 2023 to join Meta FAIR's DINO team as a postdoc. In just two years, he rattled off a string of heavyweight papers — [[(2025 TMLR) Cluster and Predict Latent Patches for Improved Masked Image Modeling|CAPI]], [[(2025 CVPR) DINOv2 Meets Text A Unified Framework for Image- and Pixel-Level Vision-Language Alignment|dino.txt]], [[(2025 arXiv) Back to the Features DINO as a Foundation for Video World Models|DINO-world]] and DINOv3 — expanding his research territory from pure visual representations out into vision–language alignment and world models.
 
-**🥐 Act II: Following the trail, it turns out DINO's home is actually in Paris**
+When leaving Meta in 2025, Federico published a packed [LinkedIn farewell post](https://www.linkedin.com/posts/federicobaldassarre_today-marks-my-last-day-of-postdoc-at-meta-activity-7376732469187874816-x2N-), casually dropping spoilers about how the DINO team operates from the inside: the two people at the helm — who also sit in the final two anchor-author spots on DINOv3, **Piotr Bojanowski and Patrick Labatut** — were playfully dubbed the team's *Yin and Yang*: one leaning towards scientific exploration, the other specialising in engineering execution, meshing seamlessly together. That explains the DINO series' distinctive vibe to perfection: elegant, clean Self-Supervised Learning in the paper, backed by the heavy industry of curating 17 billion images, distributed training and compute scheduling behind the scenes. After all, **if you want to push a ViT to 7 billion parameters without it going off the rails, maths on paper won't cut it alone — someone has to keep hundreds of GPUs from going up in smoke.**
 
-Keep digging into these authors' CVs and a very interesting geographical pattern emerges: **the core research force behind the DINO series has long been concentrated at Meta FAIR Paris (Meta's Paris lab for fundamental AI research).**
+The post is also full of endearing snapshots of lab life: Huy is crowned the "soup chef", Maximilian is "a discerning connoisseur of good code", and Oriane is his brainstorming partner; as for their team-building activities, the vibe is outrageously French — making glass terrariums, building the Eiffel Tower out of Lego, assembling cheese boards by hand... Truly **training DINO by day, tasting Cheese by night, keeping a firm grip on both research and effortless French chill**. Leaving Meta didn't mean saying goodbye to Paris, though: according to his [personal homepage](https://baldassarrefe.github.io/), in December 2025 he joined **Mistral AI**, also rooted in Paris, to keep working on multimodal foundation models. Done raising dinosaurs, he's now chasing the "mistral" (which literally means a strong wind in southern France).
 
-As early as [an official post in June 2023](https://about.fb.com/news/2023/06/a-spotlight-on-the-four-emea-tech-hubs-pioneering-metas-ai-research-around-the-world/), Meta stated clearly that DINOv2 was a major achievement of its Paris research team. The FAIR Paris lab was founded in 2015 and is also one of Meta's most important European AI research bases.
+**✈️ Act IV: A fresh round of employers, the exact same Paris circle**
 
-So DINO didn't move from the US to Paris; rather, **this dinosaur has had strong Parisian blood from its early days**.
+Federico is by no means the only core DINO member to switch companies without switching cities. [**Armand Joulin**](https://scholar.google.com/citations?user=kRJkDakAAAAJ), one of the driving forces behind the original DINO and DINOv2 and formerly a senior research lead at FAIR, left Meta in 2023 for a brief stint at Apple (casually teaming up with fellow FAIR alumnus Alaaeldin El-Nouby along the way to deliver the original AIM) before moving on to Google DeepMind — and his office is **still in Paris**. Mathilde Caron, first author of the original DINO, has now joined Google DeepMind Paris as well.
 
-Even more interesting: DINOv3's first author, Oriane, and second author, Huy, had actually already collaborated on [[(2021 BMVC) Localizing Objects with Self-Supervised Transformers and no Labels|LOST]] back in 2021.
+The best Easter egg hides in [[(2025 PLOS Computational Biology) Cell-DINO Self-supervised image-based embeddings for cell fluorescent microscopy|Cell-DINO]], published in December 2025: in the author affiliations, Mathilde Caron and Armand Joulin are already listed under `Google DeepMind, Paris, France`, yet appearing right alongside them on the very same paper are old Meta FAIR comrades Théo Moutakanni, Camille Couprie and Piotr Bojanowski.
 
-At the time, both had research collaborations with Paris-based Valeo.ai (a French autonomous driving company), and LOST itself uses the original DINO's self-supervised features for label-free object localisation.
-
-In other words, **two of DINOv3's key players had already started working out how to use DINO's visual representations before DINOv2 was even born.**
-
-This is no scratch team; it's old partners reuniting on the same technical path years later.
-
-As luck would have it, in 2022 Oriane served as one of the invited members of Huy's PhD defence committee. In September 2024, she officially joined the DINO team at Meta FAIR, and the following year she became DINOv3's first author.
-
-From Valeo.ai to Meta FAIR, from LOST to DINOv3, Paris's self-supervised vision research circle gives off a real "after all the twists and turns, it's still you" feeling.
-
-**🧀 Act III: A farewell post that accidentally revealed the DINO team's daily life**
-
-The story of DINOv3's fourth author, Federico Baldassarre, is especially interesting.
-
-He originally did his PhD at KTH Royal Institute of Technology in Sweden, and in September 2023 moved to Paris specifically to join the DINO team at Meta FAIR as a postdoc.
-
-In his two years on the team, he worked on projects including [[(2025 TMLR) Cluster and Predict Latent Patches for Improved Masked Image Modeling|CAPI]], [[(2025 CVPR) DINOv2 Meets Text A Unified Framework for Image- and Pixel-Level Vision-Language Alignment|dino.txt]], [[(2025 arXiv) Back to the Features DINO as a Foundation for Video World Models|DINO-world]] and DINOv3, with his research gradually extending from visual representations to vision–language alignment and world models.
-
-When he left Meta in 2025, Federico published an extremely informative [LinkedIn farewell post](https://www.linkedin.com/posts/federicobaldassarre_today-marks-my-last-day-of-postdoc-at-meta-activity-7376732469187874816-x2N-).
-
-The post not only thanked the research team, but also casually revealed the DINO team's organisational structure.
-
-He explicitly mentioned that the team's two managers are **Piotr Bojanowski and Patrick Labatut**, and humorously called them the team's *Yin and Yang*: one leaning more towards scientific research, the other more towards engineering practice, the two complementing each other.
-
-That fits the DINO series perfectly: in the papers it's elegant Self-Supervised Learning; behind the papers it's massive data cleaning, distributed training, compute scheduling and engineering optimisation.
-
-After all, **if you want to train a Vision Transformer to billions of parameters, elegant maths alone won't cut it; you also need someone in charge of keeping the GPUs from blowing up.**
-
-Federico also specially thanked the researchers and engineers on the team, even giving them some very down-to-earth nicknames: Huy is the "soup chef", Maximilian is "the one who appreciates good code", and Oriane is his research discussion partner.
-
-The funniest bit is their team-building activities: planting glass terrariums, building the Eiffel Tower out of Lego, making cheese boards by hand...
-
-All I can say is: **train DINO by day, study Cheese by night, keeping a firm grip on both research and the French way of life.**
-
-That said, Federico didn't say goodbye to Paris after leaving Meta. According to his [personal homepage](https://baldassarrefe.github.io/), in December 2025 he joined **Mistral AI**, also based in Paris, to continue working on multimodal foundation models.
-
-No more raising dinosaurs; now he's off studying the mistral (the mistral is a wind in France).
-
-**✈️ Act IV: People moved on, but the Paris research circle didn't break up**
-
-Federico isn't the only core DINO member to have left Meta.
-
-[**Armand Joulin**](https://scholar.google.com/citations?user=kRJkDakAAAAJ), a key author of the original DINO and of DINOv2 and once a senior research lead at FAIR, left Meta for Apple in 2023 and later moved on to Google DeepMind.
-
-Even more amusingly, **his workplace at Google DeepMind is also in Paris**.
-
-Mathilde Caron, first author of the original DINO, has also joined Google DeepMind Paris.
-
-This is borne out by the [[(2025 PLOS Computational Biology) Cell-DINO Self-supervised image-based embeddings for cell fluorescent microscopy|Cell-DINO]] paper published in December 2025: Mathilde Caron and Armand Joulin both list their affiliation as Google DeepMind, Paris, France.
-
-What's more, Meta FAIR researchers such as Théo Moutakanni, Camille Couprie and Piotr Bojanowski also appear on this paper.
-
-In other words, even if some of them are no longer at the same company, **they may still be in the same city and the same research field.**
+Put simply, badges can change and companies can be swapped, yet **as long as everyone is still hanging out in the same research circle by the Seine, this crew can still get together and keep pushing DINO to new heights.**
 ```
 
-DINOv2 had already mitigated training instability and representation collapse. But once you really try to make the model bigger and train it for longer, three new problems pop up.
-1. **With so many images, how do you choose?** When you've got a huge pile of unlabelled images, how do you pick out the ones that are actually useful for training?
-2. **Having to decide how long to train before you've even started?** With a cosine learning-rate schedule, you usually have to fix the total number of steps in advance so that the learning rate drops to a preset value at the final step. But with that much data, who knows before the run how many steps will be enough?
-3. **Why does segmentation lose points the longer you train?** On models larger than ViT-Large (about 300M parameters), the authors found that late in training, the similarity maps of patch features get messier and messier.
-To solve these problems, DINOv3 was born.
+With a clever assortment of heuristic recipes, DINOv2 just about managed to keep training instability and representation collapse under control. Yet the moment the Meta team put their foot down to make the model bigger and train it for longer, three hair-pulling new problems immediately bubbled up in the pot:
+
+1. **Finding needles in a haystack of images — how do you pick?** With a mountain of unlabelled images in the wild, how do you filter out genuinely useful "high-quality fuel" for pre-training instead of force-feeding the model a pile of junk duplicates?
+2. **Fortune-telling before the run even starts?** The cosine learning-rate schedule that used to be standard forces you to pick the total number of steps up front so the learning rate lands neatly at its target end value. Yet once the data volume shoots into the stratosphere, who can guess beforehand how many steps it takes to digest it all?
+3. **Why do dense tasks get dumber the longer you train?** On models larger than ViT-Large (around 300M parameters), the authors ran into something bizarre: stretch out the training schedule and the patch feature similarity maps grow increasingly blurry and messy, with dense prediction performance steadily bleeding out — completely wiping out the dividends of scaling DINOv2.
+
+To plug all three holes in one go, DINOv3 enters the stage with three main goals.
 
 ### A powerful all-rounder
 
 ![[Pasted image 20261113134926.png]]
 
-DINOv3 wants to be an all-rounder in two respects:
-- **One (feature) map, many uses.** An image goes through the backbone just once, and the extracted features can be shared by classification, segmentation and other tasks. Each task plugs in its own head, the backbone parameters stay frozen, and the results can still go toe-to-toe with specialised models.
-- **The training method works across domains too.** Self-supervised pre-training doesn't rely on metadata, so it works on both web images and scientific observation images.
-	- Figure 1(d) uses DINOv3 trained on aerial imagery. The authors compress each patch's features into three numbers with PCA and then plot them as RGB. Farmland, roads and houses can all be clearly told apart.
+DINOv3 wants to bake "all-rounder" into its DNA on two fronts:
+
+- **One (feature) map, many uses — kick back and skip fine-tuning altogether.** An ideal visual foundation model should run an image through a frozen backbone just once, with that single set of general-purpose features feeding straight into task heads for classification, segmentation, detection and the like — and still go toe-to-toe with finely tuned specialist models. The inference compute that saves is an absolute lifesaver on edge devices.
+- **One recipe, every domain.** Because it isn't fussy at all and doesn't rely on any metadata, this self-supervised pipeline can chew through web natural images just as easily as scientific observation imagery. Take Figure 1(d), for instance: using DINOv3 trained on aerial imagery, each patch's features are compressed to three dimensions with PCA and mapped to RGB, and the boundaries between farmland and greenery, roads and houses come out so crisp they look practically hand-traced.
 
 ### High-quality feature maps from Gram anchoring
 
 ![[Pasted image 20261113154124.png|The figure that made DINOv3 legendary. With SSL alone, the model can clearly tell which things look like bananas, pumpkins, melons and mandarins.]]
 
-DINOv3's self-supervised training has two goals:
-- make the model excel at high-level semantic tasks,
-- while also learning high-quality dense features that geometric tasks such as depth estimation and 3D matching can use straight out of the box (with a little post-processing at most).
-The trouble is that these two goals can hold each other back during optimisation. The bigger the model and the longer the training, the more likely it is that global representations keep getting better while dense representations actually get worse. To tackle this, the authors introduce a Gram anchoring loss to mitigate the degradation of dense features.
+DINOv3 wants to have its cake and eat it too:
+- dominate high-level semantic understanding on one hand;
+- and produce remarkably clean dense feature maps on the other, so geometric tasks such as depth estimation and 3D keypoint matching can use them straight out of the box (with lightweight post-processing at most).
 
-Note that, specifically to compute the Gram anchoring loss, DINOv3 introduces another teacher model, which is different from the EMA teacher.
+The catch is that **"grasping the global" and "nailing the local" naturally butt heads during optimisation**. Once the model scales up and the step count stretches out, the global semantic objective easily hijacks the show, leaving global representations soaring while dense features quietly collapse and degrade. To rein in this runaway horse, the authors pull out the paper's centrepiece algorithmic innovation — the **Gram anchoring** loss — dedicated to keeping dense feature quality steady.
+
+One key detail to flag up front: to compute this Gram anchoring loss, DINOv3 brings in a separate **Gram teacher** — not the EMA teacher being updated live in the main loop, but an **early-training teacher checkpoint (from back when dense features were still squeaky clean)** recalled to serve as a stabilising anchor.
 
 ```ad-que
 collapse: closed
 
-Could it be that the two losses just weren't balanced properly? Gram anchoring is certainly mathematically elegant, but is it really necessary? Anyway, the authors don't report in the paper any results for leaving out Gram anchoring and only tuning the DINO loss and the iBOT loss.
+Hold on, let me put a question mark here first: global scores rising while local scores drop — could that simply come down to the weights of the two losses not being balanced properly? Gram anchoring is certainly mathematically elegant, but is it really indispensable? Anyway, Section 4.2 of the paper only remarks in passing that "the balance between DINO and iBOT is unstable", without ever showing an ablation that drops Gram anchoring and merely tunes the weighting ratio between the two.
 ```
 
 ### The DINOv3 family
 
 ![[Pasted image 20261113155547.png|Performance of the DINOv3 family.]] ^1bnhkq
 
-First a 7B model is trained with the DINOv3 framework, and then it is used to distil a series of smaller models:
-- **ViT**: small, base, large, huge.
-- **ConvNeXt**: tiny, small, base, large.
-Then the authors found that ViT-Large's performance is, amazingly, close to that of the ViT-7B teacher?! In other words, we ordinary players can just play around with ViT-Large; there's really no need to bother with the 7B.
+Once Gram anchoring cleared the bottleneck on scaling, the authors finally let loose and trained a flagship **7B-parameter (6.7B to be exact)** behemoth. Of course, Meta knows full well that an ordinary lab's VRAM can't begin to host a monster like that, so they immediately followed up with knowledge distillation to serve up a full family covering every compute budget:
+
+- **ViT family**: Small (21M), custom Small+ (29M), Base (86M), Large (300M) and custom Huge+ (840M).
+- **ConvNeXt family**: Tiny (29M), Small (50M), Base (89M) and Large (198M), tailor-made for edge-deployment scenarios that favour convolutions and care about quantisation.
+
+And here comes the sweetest finding of all: **ViT-Large**, coached step-by-step by the 7B teacher, already performs remarkably close to the teacher across a wide range of tasks! In plain English — **we ordinary folks can happily walk off with ViT-Large and cruise through just about anything; there's really no need to burn GPUs trying to wrestle with the 7B.**
 
 ```ad-que
 collapse: closed
 
-How come, in the (a) Semantic segmentation (ADE20k) plot in [[手撕 DINOv3 ：01 – 摘要与引言#^1bnhkq]], the fourth blue model counting from the left seems to have (slightly) worse performance than the third?
+Wait a second, my eyes aren't playing tricks on me, are they? Zoom in on (a) Semantic segmentation (ADE20k) in [[手撕 DINOv3 ：01 – 摘要与引言#^1bnhkq]]: leaving aside the two small dots on the far left (ViT-S and ViT-S+), why does the fifth blue dot from the left (ViT-H+) actually dip ever so slightly below the fourth blue dot (ViT-L)? (Spoiler: flipping ahead to Table 14 to check, it really is 54.8 vs 54.9, a 0.1-point drop — and L edges out H+ on DAVIS and SPair too. Looks like ViT-L really is the undisputed bang-for-buck king.)
 ```
 
 ```ad-important
 collapse: closed
 
-When distilling the smaller models, the authors keep DINO, iBOT and KoLeo from DINOv3 pre-training. The differences are:
-- The teacher giving the answers is replaced by the already-trained 7B, with frozen weights and no EMA.
-- The small models see the full crops, and iBOT picks only some of the patches, having the student check its answers against the teacher at those positions. No patch feature degradation was observed during distillation, so Gram anchoring wasn't added either.
+When distilling the smaller models, the authors directly keep the Stage 1 pre-training trio of DINO, iBOT and KoLeo, with only two core changes:
+- The teacher providing the reference answers is swapped straight out for the already-trained **7B flagship model**, with weights completely frozen and no EMA.
+- The teacher sees the full, unmasked global crops, while the student sticks with the Stage 1 iBOT mechanism (some global-crop patches are randomly masked, and the student checks its answers against the teacher at those masked positions). Since no patch feature degradation was observed during small-model distillation, Gram anchoring was simply left out; after 1 million training steps, a 250k-step cosine learning-rate cooldown and high-resolution adaptation wrap everything up nicely.
 ```
 
 ### Summary of contributions
 
-1. **Preparing the dataset.** Borrowing the method of [[(2024 TMLR) Automatic Data Curation for Self-Supervised Learning A Clustering-Based Approach|Vo et al.]], a large number of web images are first grouped by their features and then sampled evenly from each group, so that common content doesn't take the lion's share. During training, about 10% of batches are also set aside to contain only ImageNet-1k images.
-2. **Scaling the model to 7B.** The ViTs in the first two generations of DINO used learnable absolute positional embeddings; in DINOv3, these are replaced by RoPE computed along the horizontal and vertical directions, and the coordinate range is also randomly rescaled during training so that the model adapts better to different input sizes. Main pre-training runs for 1 million steps; after warm-up the learning rate stays constant, and the weight decay and the teacher's EMA momentum are fixed as well. That way, you don't have to pick an end point for a cosine curve before the run starts.
-3. **Introducing Gram anchoring to rescue the dense features.** As mentioned earlier, the quality of dense representations drops when a model is trained for long. DINOv3 uses a teacher from early in training as a reference (updated periodically) and makes the student align the similarity relations between the patches within the same image. Once the similarity maps are clean, scores on dense tasks like segmentation come back too.
-4. **Adapting to high resolution, then having the 7B teach a whole class.** The authors add a round of high-resolution training and then distil the 7B into a batch of models of different sizes. "One teacher, many students" saves on the teacher's compute. For the same batch of images, the 7B's outputs are computed once and shared among several students.
+Compressing the four major contributions listed at the end of the introduction into a "TL;DR cheat sheet", the whole DINOv3 pipeline looks like this:
+
+1. **A hand-picked "data buffet"**. Borrowing the hierarchical clustering automatic curation method of [[(2024 TMLR) Automatic Data Curation for Self-Supervised Learning A Clustering-Based Approach|Vo et al.]], vast numbers of web images are first grouped by visual features and then sampled evenly from each group (building the 1.689-billion-image LVD-1689M) so viral, popular concepts don't crowd out niche ones; retrieval-curated sets and public datasets are also mixed in, and roughly **10%** of batches during training are set aside as homogeneous ImageNet-1k-only batches to boost performance.
+2. **Pushing ViT to 7B and ditching the cosine "countdown" for good**. The ViTs in the first two generations of DINO used learnable absolute positional embeddings; DINOv3 upgrades straight to **axial RoPE** computed along both horizontal and vertical directions, while randomly rescaling the coordinate range during training (RoPE-box jittering) to force the model to take any resolution or aspect ratio in its stride. Main pre-training runs straight through for 1 million steps; once warm-up finishes, the learning rate, weight decay and teacher EMA momentum are all held constant — no more playing fortune-teller to pick an end point for a cosine curve before the run starts; as long as the metrics keep climbing, you can just keep training.
+3. **Bringing in Gram anchoring to rescue dense features**. To cure dense feature maps going blurry after long training, DINOv3 launches a refinement stage after 1 million steps, pulling out a clean teacher checkpoint from early in training to act as the Gram teacher (updated periodically thereafter) and constraining the student only to align the pairwise similarity matrix between patches within the same image, without locking down the features themselves. That single shot clears the similarity maps straight back to crystal clarity, bringing dense tasks such as segmentation and depth estimation roaring back to full health.
+4. **High-resolution adaptation + "one teacher, many students" parallel distillation**. First comes a round of mixed-size high-resolution post-training, giving the model the ability to extrapolate straight up to 4K ultra-high resolutions; finally, the 7B teacher is frozen and a **single-teacher, multi-student parallel distillation** pipeline is spun up — for any given batch of images, the 7B behemoth only has to grind through a single forward pass, broadcasting its output features to several students of different sizes to share at once, squeezing every last drop out of the most expensive teacher compute.
 
 ```mermaid
 flowchart TD
-    data["Prepare training data<br/>Curate web images, mix in ImageNet-1k"]
-    pretrain["ViT-7B main pre-training · 1M steps<br/>DINO + iBOT + KoLeo · EMA teacher"]
+    data["Prepare training data<br/>Curate web images via clustering/retrieval, mix in 10% ImageNet-1k"]
+    pretrain["ViT-7B main pre-training · 1M steps<br/>DINO + iBOT + KoLeo · Constant hyperparams · EMA teacher"]
     early["Early EMA teacher checkpoint"]
-    gram["Gram anchoring<br/>Add a patch-similarity constraint on top of the existing losses"]
+    gram["Gram anchoring refinement<br/>Add a patch-similarity constraint on top of the existing losses"]
     highres["High-resolution adaptation<br/>Mixed input sizes, Gram anchoring kept"]
     teacher["Fully trained ViT-7B"]
-    distill["Multi-student distillation<br/>Frozen 7B, students share the teacher's outputs<br/>Keeps DINO, iBOT, KoLeo"]
-    models["ViT and ConvNeXt models of all sizes"]
+    distill["Parallel multi-student distillation (+ cooldown & high-res adaptation)<br/>Frozen 7B, students share the teacher's outputs<br/>Keeps DINO, iBOT, KoLeo, no Gram"]
+    models["ViT (S/S+/B/L/H+) and ConvNeXt models of all sizes"]
 
     data --> pretrain --> gram --> highres --> teacher
     pretrain -.-> early
