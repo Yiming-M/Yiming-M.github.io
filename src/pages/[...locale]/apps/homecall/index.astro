@@ -1,0 +1,761 @@
+---
+/**
+ * HomeCall（家音）的产品页：英文 /apps/homecall/，中文 /zh/apps/homecall/。
+ *
+ * 这是作者做的一个 App 的介绍页，不在导航的四个栏目里（设计文档 §2）。App Store 上的 App、
+ * 免费的网页版、免费的主机 App HomeCall Host 和开源服务器都在这一页介绍。
+ * 版式沿用阅读页（About Me）：单栏、安静；只有截图一排横向滚动，宽度放到整个内容区。
+ *
+ * 文案来源（2026-12-10，作者提供；改文案时，所有事实都要能在这些地方找到出处，AGENTS.md 规则 5）：
+ * - App Store 商店文案：作者 homecall 仓库的 store/metadata/en-GB/ 和 zh-Hans/（名称、副标题、描述）；
+ * - 开源版 README：github.com/Yiming-M/homecall 的 README.md（网页版、HomeCall Host、从源码安装、许可证）；
+ * - 支持页 /apps/homecall/support/（“三步完成设置”）；
+ * - 价格、App Store 链接、Homebrew 命令：作者在任务说明里给出。
+ * 文案先由 agent 起草，再经 Gemini 润色（作者要求），最后由 agent 逐句对照上面的出处核对。
+ *
+ * 截图：src/assets/apps/homecall/，从作者的 store/screenshots/ 里挑选（iPhone 6.9"、iPad 13"、Mac），
+ * 都是模拟器里用虚构名字拍的英文（英国）界面，没有中文版。构建时由 astro:assets 转成 webp。
+ * 图标：src/assets/apps/homecall/icon.svg，与商店页、隐私页、支持页用的是同一个。
+ *
+ * 隐私政策页和支持页在同一目录下的 privacy/ 和 support/（正文是定稿的原文，见 src/components/apps/HomeCallDoc.astro）。
+ * 本页开头（购买说明下面）和末尾的“帮助”都链接到这两页。
+ */
+import { Image } from "astro:assets";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { localeStaticPaths } from "../../../../lib/routes";
+import { localePath, localize, type LocalizedText } from "../../../../lib/site";
+import icon from "../../../../assets/apps/homecall/icon.svg";
+import iphoneVideo from "../../../../assets/apps/homecall/iphone-4-outgoing-connected.png";
+import iphoneDirectory from "../../../../assets/apps/homecall/iphone-2-directory.png";
+import iphoneAudio from "../../../../assets/apps/homecall/iphone-5c-audio-connected.png";
+import ipadVideo from "../../../../assets/apps/homecall/ipad-5-incoming-connected.png";
+import macVideo from "../../../../assets/apps/homecall/mac-1-video-call.png";
+import macIncoming from "../../../../assets/apps/homecall/mac-3-incoming.png";
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const isZh = locale === "zh";
+const t = (text: LocalizedText) => localize(locale, text);
+
+/** 外部链接。App Store 链接在 App 通过审核之前打不开（作者 2026-12-10 说明）。 */
+const urls = {
+  appStore: "https://apps.apple.com/app/id6840596841",
+  github: "https://github.com/Yiming-M/homecall",
+  releases: "https://github.com/Yiming-M/homecall/releases",
+  issues: "https://github.com/Yiming-M/homecall/issues",
+  privacy: localePath(locale, "/apps/homecall/privacy/"),
+  support: localePath(locale, "/apps/homecall/support/"),
+  tailscale: "https://tailscale.com/download",
+};
+
+const brewCommand = "brew install --cask yiming-m/homecall/homecall-host";
+
+/** 页面文案（中英文）。英文以商店的 en-GB 文案为底，中文以 zh-Hans 文案为底。 */
+const copy = {
+  name: { en: "HomeCall", zh: "家音" },
+  title: { en: "HomeCall", zh: "家音 HomeCall" },
+  description: {
+    en: "HomeCall turns a Mac at home into your family's intercom: private video calls and Voice Intercom over your own Tailscale network, with no HomeCall account and no cloud.",
+    zh: "家音（HomeCall）把家里的一台 Mac 变成全家的对讲机：通过你自己的 Tailscale 网络进行私密视频通话和语音对讲，无需家音账号，没有云端。",
+  },
+  tagline: {
+    en: "Private video calls and intercom for your home, over your own Tailscale network.",
+    zh: "通过你自己的 Tailscale 网络，与家里进行私密视频通话和对讲。",
+  },
+  lead: {
+    en: "HomeCall turns a Mac at home into your family's intercom. Call home from your iPhone, iPad or Mac, and the Mac at home rings out loud through its speaker, even when nobody is using it.",
+    zh: "家音把家里的一台 Mac 变成全家的对讲机。用 iPhone、iPad 或 Mac 打回家，家里的 Mac 就会通过扬声器大声响铃，即使当时没人在用。",
+  },
+  buy: { en: "App Store · £2.99", zh: "App Store · £2.99" },
+  buyNote: { en: "One purchase for iPhone, iPad and Mac.", zh: "一次购买，iPhone、iPad 和 Mac 通用。" },
+  setupLink: { en: "Set up the Mac at home", zh: "设置家里的 Mac" },
+  sourceLink: { en: "Source code on GitHub", zh: "GitHub 上的源代码" },
+  shotsHeading: { en: "Screenshots", zh: "截图" },
+  shotsNote: { en: "", zh: "截图为英文界面；App 支持简体中文。" },
+  featuresHeading: { en: "What it does", zh: "功能" },
+  features: [
+    {
+      title: { en: "Talk face to face", zh: "面对面通话" },
+      body: {
+        en: "When the Mac at home rings, someone answers and you can talk face to face.",
+        zh: "家里的 Mac 响铃后，有人接听，就能面对面聊天。",
+      },
+    },
+    {
+      title: { en: "Voice Intercom", zh: "语音对讲" },
+      body: {
+        en: "A chime plays, then your voice comes straight through the speaker at home, while the Mac's microphone and camera stay off.",
+        zh: "先响一声提示音，你的声音随即直接从家里的扬声器播出，同时 Mac 的麦克风和摄像头始终保持关闭。",
+      },
+    },
+    {
+      title: { en: "Rings like a phone call", zh: "像电话一样响铃" },
+      body: {
+        en: "On iPhone and iPad, calls arrive like any other phone call, even when the device is locked. They appear in Recents and work with AirPods and the speaker. Switch between audio and video at any time, or ask Siri: “Call home with HomeCall”.",
+        zh: "在 iPhone 和 iPad 上，来电与普通电话一样，设备锁定时也会响铃。通话会显示在“最近通话”中，支持 AirPods 和扬声器。你可以随时在语音和视频之间切换，也可以对 Siri 说：“用 HomeCall 给家里打电话”。",
+      },
+    },
+    {
+      title: { en: "Call any device", zh: "呼叫任意设备" },
+      body: {
+        en: "Every paired iPhone, iPad and Mac can call any other. HomeCall shows which devices can ring right now, so you know before you call.",
+        zh: "每台已配对的 iPhone、iPad 和 Mac 都可以互相呼叫。家音会显示哪些设备当前可以响铃，呼叫前就能知道。",
+      },
+    },
+    {
+      title: { en: "Look after the Mac at home", zh: "管理家里的 Mac" },
+      body: {
+        en: "From any paired device, choose which speaker and microphone the Mac at home uses, adjust its volume, unmute it for calls, name it and keep it awake.",
+        zh: "在任意已配对的设备上，都能选择家里的 Mac 使用哪个扬声器和麦克风、调节音量、在来电时取消静音、为它命名，并让它保持唤醒。",
+      },
+    },
+  ],
+  privacyHeading: { en: "Private by design", zh: "隐私从设计开始" },
+  privacyBody: {
+    en: "HomeCall runs on your own Mac and your own Tailscale network. There is no HomeCall account and no HomeCall cloud. Your calls, video and device names never pass through our servers, and nothing is recorded. The one exception is the wake-up that makes a locked iPhone or iPad ring: it goes through our push relay and Apple's push service, and carries no names. People at home always see when the microphone or camera is live.",
+    zh: "家音运行在你自己的 Mac 和你自己的 Tailscale 网络上。没有家音账号，也没有家音云端。你的通话、视频和设备名称从不经过我们的服务器，也不会被录制。唯一的例外是让锁定的 iPhone 或 iPad 响铃的唤醒推送：它会经过我们的推送中继和 Apple 的推送服务，且不包含任何名称。麦克风或摄像头开启时，家里的人始终能看到。",
+  },
+  privacyLink: { en: "Read the privacy policy", zh: "阅读隐私政策" },
+  editionsHeading: { en: "Ways to use HomeCall", zh: "使用方式" },
+  editions: [
+    {
+      name: { en: "HomeCall app for iPhone, iPad and Mac", zh: "iPhone、iPad 和 Mac 版家音 App" },
+      price: { en: "£2.99", zh: "£2.99" },
+      body: {
+        en: "One purchase covers all three. On iPhone and iPad, HomeCall rings like a phone call, even when the device is locked.",
+        zh: "一次购买，三端通用。在 iPhone 和 iPad 上，来电像电话一样响铃，设备锁定时也会响铃。",
+      },
+      href: urls.appStore,
+    },
+    {
+      name: { en: "Web app", zh: "网页版" },
+      price: { en: "Free", zh: "免费" },
+      body: {
+        en: "Open the address of the Mac at home in Safari or Chrome, with nothing to install. In a browser, a device rings only while HomeCall is open and in the foreground.",
+        zh: "在 Safari 或 Chrome 中打开家里的 Mac 的地址即可，无需安装。在浏览器中，设备只有在打开家音并处于前台时才会响铃。",
+      },
+    },
+    {
+      name: { en: "HomeCall Host, for the Mac at home", zh: "HomeCall Host（用于家里的 Mac）" },
+      price: { en: "Free", zh: "免费" },
+      body: {
+        en: "Runs the HomeCall server in the background, starts at login and shows the address for your other devices.",
+        zh: "在后台运行 HomeCall 服务器，登录时自动启动，并显示供其他设备使用的地址。",
+      },
+      href: "#setup",
+    },
+    {
+      name: { en: "HomeCall server", zh: "HomeCall 服务器" },
+      price: { en: "Open source (AGPL-3.0)", zh: "开源（AGPL-3.0）" },
+      body: {
+        en: "The server, web app, host app and push relay are open source on GitHub. You can run the server from source instead of using HomeCall Host.",
+        zh: "服务器、网页版、主机 App 和推送中继均在 GitHub 上开源。你也可以不使用 HomeCall Host，直接从源码运行服务器。",
+      },
+      href: urls.github,
+    },
+  ],
+  setupHeading: { en: "Set up in three steps", zh: "三步完成设置" },
+  needsHeading: { en: "What you need", zh: "你需要" },
+  needs: [
+    {
+      en: "A Mac that stays at home and powered on. A Mac mini is ideal; a MacBook works if it stays plugged in.",
+      zh: "一台放在家里、保持开机的 Mac。Mac mini 最合适；MacBook 只要一直连接电源也可以。",
+    },
+    {
+      en: "Tailscale on that Mac and on every iPhone, iPad and Mac that calls it, signed in to the same account. Tailscale is free for personal use.",
+      zh: "在这台 Mac 以及每台要呼叫它的 iPhone、iPad 和 Mac 上安装 Tailscale，并登录同一个账号。Tailscale 个人使用免费。",
+    },
+  ],
+  steps: [
+    {
+      title: { en: "Install HomeCall Host on the Mac at home", zh: "在家里的 Mac 上安装 HomeCall Host" },
+      body: {
+        en: "Install it with Homebrew, or download it from GitHub Releases. Open it: it starts HomeCall and shows the address for your other devices.",
+        zh: "使用 Homebrew 安装，或从 GitHub Releases 下载。打开即可启动 HomeCall，并显示供其他设备使用的地址。",
+      },
+    },
+    {
+      title: { en: "Get a pairing code", zh: "获取配对码" },
+      body: {
+        en: "In HomeCall Host's menu, choose Pair a Device…. It shows a QR code and a pairing code, which work once and expire after 10 minutes.",
+        zh: "在 HomeCall Host 菜单中选择“配对设备…”。它会显示二维码和配对码，仅限使用一次，10 分钟后过期。",
+      },
+    },
+    {
+      title: { en: "Pair your device", zh: "配对你的设备" },
+      body: {
+        en: "With Tailscale connected, scan the QR code with the iPhone or iPad Camera app, or open the HomeCall app (or the address in Safari) and enter the address and pairing code. Name the device and tap Pair.",
+        zh: "连接 Tailscale 后，用 iPhone 或 iPad 的相机扫描二维码，或打开家音 App（或在 Safari 中打开该地址），输入地址和配对码。为设备命名，然后点按“配对”。",
+      },
+    },
+  ],
+  sourceNote: {
+    en: "Prefer to run the server yourself? The README on GitHub explains how to install it from source.",
+    zh: "想自己运行服务器？GitHub 上的 README 说明了如何从源码安装。",
+  },
+  languages: {
+    en: "Available in 11 languages: English, 简体中文, 繁體中文, 日本語, 한국어, Español, Français, Deutsch, Português (Brasil), Italiano, Русский.",
+    zh: "支持 11 种语言：English、简体中文、繁體中文、日本語、한국어、Español、Français、Deutsch、Português (Brasil)、Italiano、Русский。",
+  },
+  helpHeading: { en: "Help", zh: "帮助" },
+  help: [
+    { text: { en: "Support: set-up and common questions", zh: "支持：设置与常见问题" }, href: urls.support },
+    { text: { en: "Privacy policy", zh: "隐私政策" }, href: urls.privacy },
+    { text: { en: "Report a problem on GitHub Issues", zh: "在 GitHub Issues 报告问题" }, href: urls.issues },
+  ],
+} satisfies Record<string, unknown>;
+
+/**
+ * 截图，按页面上的顺序。Mac 的视频通话放在第三张：宽屏上它露出一半，提示这一排可以横向滚动。
+ * kind 决定样式：iPhone 和 iPad 截图是整块屏幕，加圆角和细边框；Mac 截图自带渐变背景和窗口阴影，不加边框。
+ * widths：截图一排的高度最高约 32rem（512px，见样式里的 --shot-h），按 1 倍和 2 倍屏各出一份宽度。
+ */
+const shots = [
+  {
+    image: iphoneVideo,
+    kind: "device",
+    widths: [240, 480],
+    caption: { en: "iPhone · video call", zh: "iPhone · 视频通话" },
+    alt: {
+      en: "A HomeCall video call on iPhone with Alex's MacBook. An illustrated person in a living room fills the screen.",
+      zh: "iPhone 上与 Alex's MacBook 的家音视频通话，客厅里的一位插画人物占满屏幕。",
+    },
+  },
+  {
+    image: iphoneDirectory,
+    kind: "device",
+    widths: [240, 480],
+    caption: { en: "iPhone · devices", zh: "iPhone · 设备列表" },
+    alt: {
+      en: "The HomeCall home screen on iPhone: a Call Home card for the Mac at home with video, audio and intercom buttons, and a list of other devices below.",
+      zh: "iPhone 上的家音主界面：“呼叫家里”卡片对应家里的 Mac，包含视频、语音和对讲按钮，下方是其他设备的列表。",
+    },
+  },
+  {
+    image: macVideo,
+    kind: "mac",
+    widths: [820, 1640],
+    caption: { en: "Mac · video call", zh: "Mac · 视频通话" },
+    alt: {
+      en: "A HomeCall video call in a window on Mac.",
+      zh: "Mac 窗口中的家音视频通话。",
+    },
+  },
+  {
+    image: iphoneAudio,
+    kind: "device",
+    widths: [240, 480],
+    caption: { en: "iPhone · audio call", zh: "iPhone · 语音通话" },
+    alt: {
+      en: "An audio call on iPhone with Alex's MacBook, showing speaker, video and mute buttons.",
+      zh: "iPhone 上与 Alex's MacBook 的语音通话，显示扬声器、视频和静音按钮。",
+    },
+  },
+  {
+    image: ipadVideo,
+    kind: "device",
+    widths: [384, 768],
+    caption: { en: "iPad · video call", zh: "iPad · 视频通话" },
+    alt: {
+      en: "A HomeCall video call on iPad, with a small self-view in the corner.",
+      zh: "iPad 上的家音视频通话，角落里显示自己的小画面。",
+    },
+  },
+  {
+    image: macIncoming,
+    kind: "mac",
+    widths: [820, 1640],
+    caption: { en: "Mac · incoming call", zh: "Mac · 来电" },
+    alt: {
+      en: "An incoming call on Mac from Alex's MacBook, with buttons to decline, answer with audio or answer with video.",
+      zh: "Mac 上来自 Alex's MacBook 的来电，显示拒绝、语音接听和视频接听按钮。",
+    },
+  },
+] as const;
+
+/** schema.org SoftwareApplication：告诉搜索引擎这是一个 App、在哪里买、多少钱。 */
+const appJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "HomeCall",
+  alternateName: "家音",
+  applicationCategory: "CommunicationApplication",
+  operatingSystem: "iOS, iPadOS, macOS",
+  url: new URL(isZh ? "/zh/apps/homecall/" : "/apps/homecall/", Astro.site).href,
+  downloadUrl: urls.appStore,
+  offers: { "@type": "Offer", price: "2.99", priceCurrency: "GBP" },
+  author: { "@type": "Person", name: "Yiming Ma" },
+};
+---
+
+<BaseLayout locale={locale} path="/apps/homecall/" title={t(copy.title)} description={t(copy.description)}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(appJsonLd)} />
+
+  <article class="app" data-pagefind-body>
+    <!-- 开头：图标、名字、一句话介绍、导语、购买按钮和两个次要链接 -->
+    <div class="column top">
+      <header class="hero">
+        <img class="app-icon" src={icon.src} width="112" height="112" alt="" />
+        <div class="hero-text">
+          <h1>
+            {isZh ? <>{copy.name.zh}<span class="alt-name" lang="en">HomeCall</span></> : copy.name.en}
+          </h1>
+          <p class="tagline">{t(copy.tagline)}</p>
+        </div>
+      </header>
+
+      <p class="lead">{t(copy.lead)}</p>
+
+      <div class="actions">
+        <a class="buy" href={urls.appStore}>{t(copy.buy)}</a>
+        <a class="secondary" href="#setup">{t(copy.setupLink)}</a>
+        <a class="secondary" href={urls.github}>{t(copy.sourceLink)}</a>
+      </div>
+      <p class="buy-note">{t(copy.buyNote)}</p>
+      <p class="doc-links">
+        <a href={urls.privacy}>{isZh ? "隐私政策" : "Privacy policy"}</a> · <a href={urls.support}>{isZh ? "支持" : "Support"}</a>
+      </p>
+    </div>
+
+    <!-- 截图：一排横向滚动，宽度放到整个内容区；可以用键盘聚焦后左右滚动 -->
+    <section class="shots" aria-labelledby="shots-heading">
+      <h2 id="shots-heading" class="visually-hidden">{t(copy.shotsHeading)}</h2>
+      <ul class="shot-row" role="list" tabindex="0" aria-labelledby="shots-heading">
+        {
+          shots.map((shot) => (
+            <li>
+              <figure class={`shot shot-${shot.kind}`}>
+                <Image
+                  src={shot.image}
+                  widths={[...shot.widths]}
+                  sizes={`${shot.widths[0]}px`}
+                  format="webp"
+                  alt={t(shot.alt)}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>{t(shot.caption)}</figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+      {copy.shotsNote[locale] && <p class="shots-note">{t(copy.shotsNote)}</p>}
+    </section>
+
+    <!-- 截图以下的各节，回到正文宽度 -->
+    <div class="column rest">
+      <section aria-labelledby="features-heading">
+        <h2 id="features-heading">{t(copy.featuresHeading)}</h2>
+        <dl class="features">
+          {
+            copy.features.map((feature) => (
+              <div>
+                <dt>{t(feature.title)}</dt>
+                <dd>{t(feature.body)}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section aria-labelledby="privacy-heading">
+        <h2 id="privacy-heading">{t(copy.privacyHeading)}</h2>
+        <p class="section-body">{t(copy.privacyBody)}</p>
+        <p class="more"><a href={urls.privacy}>{t(copy.privacyLink)} →</a></p>
+      </section>
+
+      <section aria-labelledby="editions-heading">
+        <h2 id="editions-heading">{t(copy.editionsHeading)}</h2>
+        <ul class="editions" role="list">
+          {
+            copy.editions.map((edition) => (
+              <li>
+                <h3>{edition.href ? <a href={edition.href}>{t(edition.name)}</a> : t(edition.name)}</h3>
+                <p class="price">{t(edition.price)}</p>
+                <p>{t(edition.body)}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section id="setup" aria-labelledby="setup-heading">
+        <h2 id="setup-heading">{t(copy.setupHeading)}</h2>
+
+        <h3 class="needs-heading">{t(copy.needsHeading)}</h3>
+        <ul class="needs">
+          {copy.needs.map((item) => <li>{t(item)}</li>)}
+        </ul>
+
+        <ol class="steps" role="list">
+          {
+            copy.steps.map((step, index) => (
+              <li>
+                <span class="step-number" aria-hidden="true">{index + 1}</span>
+                <div>
+                  <h3>{t(step.title)}</h3>
+                  <p>{t(step.body)}</p>
+                  {/* 第一步附上 Homebrew 命令和 Releases 链接 */}
+                  {index === 0 && (
+                    <>
+                      <pre class="command"><code>{brewCommand}</code></pre>
+                      <p class="step-links">
+                        <a href={urls.releases}>GitHub Releases</a> · <a href={urls.tailscale}>Tailscale</a>
+                      </p>
+                    </>
+                  )}
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+
+        <p class="section-body"><a href={urls.github}>{t(copy.sourceNote)}</a></p>
+      </section>
+
+      <p class="languages">{t(copy.languages)}</p>
+
+      <section aria-labelledby="help-heading">
+        <h2 id="help-heading">{t(copy.helpHeading)}</h2>
+        <ul class="help" role="list">
+          {copy.help.map((item) => <li><a href={item.href}>{t(item.text)}</a></li>)}
+        </ul>
+      </section>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  /* 正文宽度与 About Me 相同（.column）；只有截图一排放宽到整个内容区（.shots）。
+   * 截图不放在 .column 里：放在里面的话，宽出来的一排会把正文那一栏也撑宽。 */
+  .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
+    padding-top: var(--space-12);
+  }
+
+  @media (min-width: 900px) {
+    .app {
+      padding-top: var(--space-16);
+    }
+  }
+
+  .column {
+    width: 100%;
+    max-width: calc(var(--measure) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+  }
+
+  .rest {
+    display: grid;
+    gap: var(--space-12);
+  }
+
+  /* —— 标题区 —— */
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .app-icon {
+    flex: none;
+    width: 5rem;
+    height: 5rem;
+  }
+
+  @media (min-width: 768px) {
+    .app-icon {
+      width: 7rem;
+      height: 7rem;
+    }
+  }
+
+  h1 {
+    font-size: var(--text-3xl);
+    line-height: 1.2;
+  }
+
+  /* 中文页在“家音”后附英文名，小一号、浅色，与 About Me 的写法一致 */
+  .alt-name {
+    display: inline-block;
+    margin-left: 0.4em;
+    color: var(--text-secondary);
+    font-size: 0.55em;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .tagline {
+    margin-top: var(--space-2);
+    color: var(--text-secondary);
+    font-size: var(--text-lg);
+  }
+
+  /* 开头几块之间用较小的间距，购买说明紧贴按钮 */
+  .top {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--space-6);
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease),
+      border-color var(--duration-fast) var(--ease);
+  }
+
+  /* 购买：页面上唯一的实心主按钮，与 About Me 的“下载简历”同款 */
+  .buy {
+    background: var(--text-primary);
+    color: var(--canvas);
+  }
+
+  .buy:hover {
+    background: var(--accent);
+    color: var(--canvas);
+  }
+
+  .secondary {
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+  }
+
+  .secondary:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-subtle);
+    color: var(--text-primary);
+  }
+
+  /* 隐私政策和支持：紧跟购买说明，审核员和用户一眼能找到 */
+  .doc-links {
+    margin-top: calc(var(--space-2) - var(--space-6));
+    font-size: var(--text-sm);
+  }
+
+  .buy-note {
+    margin-top: calc(var(--space-3) - var(--space-6));
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  /* —— 截图 ——
+   * 放宽到整个内容区（最宽 --page-max），窗口更窄时贴满窗口宽度；一排横向滚动，滚动时按张对齐。
+   * --shot-h 是这一排的高度：桌面最高 32rem，矮窗口不超过窗口高度的 70%，手机 24rem。 */
+  .shots {
+    --shot-h: min(32rem, 70svh);
+    width: 100%;
+    max-width: var(--page-max);
+    margin: 0 auto;
+  }
+
+  @media (max-width: 767.98px) {
+    .shots {
+      --shot-h: 24rem;
+    }
+  }
+
+  .shot-row {
+    display: flex;
+    gap: var(--space-6);
+    padding: 0 var(--gutter) var(--space-4);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--gutter);
+  }
+
+  .shot-row li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  .shot img {
+    width: auto;
+    height: var(--shot-h);
+  }
+
+  /* iPhone 和 iPad 的截图是整块屏幕：加圆角和细边框，免得白色界面融进浅色底色 */
+  .shot-device img {
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-surface);
+  }
+
+  .shot-mac img {
+    border-radius: var(--radius-control);
+  }
+
+  .shot figcaption {
+    margin-top: var(--space-2);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .shots-note {
+    padding: 0 var(--gutter);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  /* —— 各节 —— */
+  h2 {
+    font-size: var(--text-xl);
+  }
+
+  h3 {
+    font-size: var(--text-base);
+    font-weight: 500;
+  }
+
+  .section-body,
+  .more {
+    margin-top: var(--space-3);
+  }
+
+  /* 功能：标题加粗一行，说明在下面；每项之间一条细线，与 About Me 的列表一致 */
+  .features {
+    margin-top: var(--space-3);
+  }
+
+  .features div {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .features dt {
+    font-weight: 500;
+  }
+
+  .features dd {
+    margin-top: var(--space-1);
+    color: var(--text-secondary);
+  }
+
+  /* 使用方式：四张卡片，宽屏两列，手机一列 */
+  .editions {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+  }
+
+  @media (min-width: 640px) {
+    .editions {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .editions li {
+    padding: var(--space-4) var(--space-6);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-surface);
+    background: var(--surface);
+  }
+
+  .editions h3 a {
+    color: var(--text-primary);
+  }
+
+  .editions h3 a:hover {
+    color: var(--accent);
+  }
+
+  .price {
+    margin-top: var(--space-1);
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .editions li p:last-child {
+    margin-top: var(--space-2);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  /* 设置：先列“你需要”，再是带序号的三步 */
+  .needs-heading {
+    margin-top: var(--space-4);
+  }
+
+  .needs {
+    margin-top: var(--space-2);
+    padding-left: 1.25em;
+  }
+
+  .needs li + li {
+    margin-top: var(--space-1);
+  }
+
+  .steps {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-8);
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .step-number {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .steps h3 {
+    line-height: 2rem;
+  }
+
+  .steps p {
+    margin-top: var(--space-1);
+  }
+
+  /* Homebrew 命令：可以横向滚动，不折行，方便整行复制 */
+  .command {
+    margin-top: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    overflow-x: auto;
+    border-radius: var(--radius-control);
+    background: var(--surface-subtle);
+    font-size: var(--text-sm);
+  }
+
+  .step-links {
+    font-size: var(--text-sm);
+  }
+
+  .languages {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .help {
+    margin-top: var(--space-3);
+  }
+
+  .help li {
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+</style>

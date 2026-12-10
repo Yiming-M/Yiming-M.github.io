@@ -1,0 +1,62 @@
+  <h1>Support</h1>
+  <p class="subtitle">Private video calls and intercom for your home, over your own Tailscale network.</p>
+
+  <section class="card summary">
+    <h2>What you need</h2>
+    <ul>
+      <li>A Mac that stays at home and powered on, running the free <strong>HomeCall Host</strong> app.</li>
+      <li><a href="https://tailscale.com/download">Tailscale</a> on that Mac and on every iPhone, iPad and Mac
+        that calls it, signed in to the same account. Tailscale is free for personal use.</li>
+      <li>The <strong>HomeCall</strong> app on your iPhone, iPad or Mac, or just Safari or Chrome.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Set up in three steps</h2>
+    <h3>1. Install HomeCall Host on the Mac at home</h3>
+    <p>Download it from <a href="https://github.com/Yiming-M/homecall/releases">GitHub Releases</a> or install it with
+      Homebrew: <code>brew install --cask yiming-m/homecall/homecall-host</code>. Open it: it starts HomeCall and shows the
+      address your devices use, for example <code>https://my-mac.example.ts.net:7443</code>.</p>
+    <h3>2. Get a pairing code</h3>
+    <p>In HomeCall Host’s menu, choose <em>Pair a Device…</em>. It shows a QR code and a pairing code, which
+      work once and expire after 10 minutes. On a device that is already paired, you can also use
+      <em>Device Settings › Pair another iPhone, iPad or Mac</em>.</p>
+    <h3>3. Pair your device</h3>
+    <p>With Tailscale connected, scan the QR code with the iPhone or iPad Camera app, or open the HomeCall app (or
+      the address in Safari) and enter the address and the code. Give the device a name and tap
+      <strong>Pair</strong>.</p>
+    <p class="muted">Full instructions, including installing from source: <a href="https://github.com/Yiming-M/homecall">github.com/Yiming-M/homecall</a></p>
+  </section>
+
+  <section class="card">
+    <h2>Common questions</h2>
+    <h3>My iPhone doesn’t ring when it’s locked</h3>
+    <p>Open the HomeCall app once after installing or updating it, so it can register for calls. Make sure
+      Tailscale is connected and no Focus (such as Do Not Disturb) is silencing HomeCall; after a restart,
+      unlock your iPhone or iPad once. The Mac at home also needs an internet connection to wake a locked
+      iPhone or iPad. In a web browser, a device rings only while HomeCall is open and in front.</p>
+    <h3>The app says it can’t reach the Mac at home</h3>
+    <p>Check that Tailscale is connected on your device and that the Mac at home is turned on and awake.
+      HomeCall keeps it awake by default, though a MacBook still sleeps when its lid is closed unless it is
+      plugged in with an external display.</p>
+    <h3>It rings at home but nobody hears it</h3>
+    <p>Open HomeCall in a browser, go to <em>Device Settings</em>, choose the tab for the Mac at home and check
+      <em>Ringtone speaker</em>. In the app, use <em>Device Settings › Open … settings in Safari</em> to open
+      the web page. <strong>Test ringtone</strong> plays the ringtone and shows which speaker it used.</p>
+    <h3>A call stays on “Connecting…”</h3>
+    <p>The Mac at home needs its receiver window open and activated to talk; HomeCall Host opens it for you.
+      If it still doesn’t connect, restart HomeCall Host and try again.</p>
+    <h3>“This device isn’t paired (or was removed).”</h3>
+    <p>Its pairing was removed. Get a new pairing code and pair the device again.</p>
+    <h3>Does HomeCall record calls or see my data?</h3>
+    <p>No. Calls go only between your own devices, and nothing is recorded. See the
+      <a href="/apps/homecall/privacy/">privacy policy</a>.</p>
+  </section>
+
+  <section class="card">
+    <h2>Contact</h2>
+    <p>To report a problem or ask a question, use <a href="https://github.com/Yiming-M/homecall/issues">GitHub Issues</a>. Issues are public, so please leave out personal details. To report a
+      security problem privately, use GitHub’s private vulnerability reporting on the same repository. When
+      reporting a problem, please mention which device and HomeCall version you are using (shown in
+      <em>Device Settings</em>).</p>
+  </section>

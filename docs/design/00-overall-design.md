@@ -33,6 +33,7 @@
 | `/posts/graph/` | 全站关系图 |
 | `/albums/` | 相册索引 |
 | `/albums/<slug>/` | 单个相册（主题展） |
+| `/apps/homecall/` | 作者的 App HomeCall（家音）的产品页（2026-12-10 作者要求加入）：不在导航里，从 App Store 和 GitHub 链接过来；版式沿用阅读页，只有截图一排放宽到整个内容区。隐私政策页和支持页在 `/apps/homecall/privacy/`、`/apps/homecall/support/`（2026-12-10 从 homecall 仓库的 GitHub Pages 迁来，拆成中英文两页，接入本站的语言切换；正文逐字保留原文，只改版式和链接，要与 App Store 的 App 隐私申报一致） |
 
 **不兼容旧网站**：这是推倒重建。旧网站的路由（`/writing/`、`/topics/`、`/cv/`、`/publications/<date>/<slug>/` 以及现有的重定向页）全部删除，不做重定向。
 

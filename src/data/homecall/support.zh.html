@@ -1,0 +1,43 @@
+  <h1>支持</h1>
+  <p class="subtitle">通过你自己的 Tailscale 网络，与家里进行私密视频通话和对讲。</p>
+
+  <section class="card summary">
+    <h2>你需要</h2>
+    <ul>
+      <li>一台放在家里、保持开机的 Mac，运行免费的 <strong>HomeCall Host</strong> App。</li>
+      <li>这台 Mac 和每台要呼叫它的 iPhone、iPad 和 Mac 都装好 <a href="https://tailscale.com/download">Tailscale</a>，并登录同一个账号。Tailscale 个人使用免费。</li>
+      <li>iPhone、iPad 或 Mac 上的 <strong>HomeCall</strong> App，或者直接使用 Safari 或 Chrome。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>三步完成设置</h2>
+    <h3>1. 在家里的 Mac 上安装 HomeCall Host</h3>
+    <p>从 <a href="https://github.com/Yiming-M/homecall/releases">GitHub Releases</a> 下载，或用 Homebrew 安装：<code>brew install --cask yiming-m/homecall/homecall-host</code>。打开它，它会启动 HomeCall，并显示供其他设备使用的地址，例如 <code>https://my-mac.example.ts.net:7443</code>。</p>
+    <h3>2. 获取配对码</h3>
+    <p>在 HomeCall Host 的菜单中选择<em>配对设备…</em>。它会显示一个二维码和一个配对码，仅限使用一次，10 分钟后过期。在已配对的设备上，也可以打开<em>设备设置 › 配对其他 iPhone、iPad 或 Mac</em>。</p>
+    <h3>3. 配对你的设备</h3>
+    <p>连接 Tailscale 后，用 iPhone 或 iPad 的相机扫描二维码，或者打开 HomeCall App（或在 Safari 中打开该地址）并输入地址和配对码。给设备起个名字，然后点按<strong>配对</strong>。</p>
+    <p class="muted">完整说明（包括从源码安装）：<a href="https://github.com/Yiming-M/homecall">github.com/Yiming-M/homecall</a></p>
+  </section>
+
+  <section class="card">
+    <h2>常见问题</h2>
+    <h3>iPhone 锁屏时不响铃</h3>
+    <p>安装或更新 HomeCall App 后先打开一次，让它注册来电。请确认 Tailscale 已连接，且没有专注模式（例如勿扰模式）将 HomeCall 静音；设备重启后请先解锁一次。家里的 Mac 也需要连接互联网，才能唤醒锁定的 iPhone 或 iPad。在网页浏览器里，设备只有在 HomeCall 打开并处于前台时才会响铃。</p>
+    <h3>App 提示连不上家里的 Mac</h3>
+    <p>检查你设备上的 Tailscale 是否已连接，以及家里的 Mac 是否开机并处于唤醒状态。HomeCall 默认会让它保持唤醒；不过 MacBook 合上盖子后仍会睡眠，除非它插着电源并连接了外接显示器。</p>
+    <h3>家里响铃了，但没人听见</h3>
+    <p>在浏览器中打开 HomeCall，进入<em>设备设置</em>，切换到家里那台 Mac 的标签页，检查<em>响铃设备</em>。在 App 中，可前往<em>设备设置 › 在 Safari 浏览器中打开…设置</em>打开网页版。点按<strong>测试铃声</strong>会播放铃声，并显示实际使用的是哪个扬声器。</p>
+    <h3>通话一直停在“正在连接…”</h3>
+    <p>家里的 Mac 需要打开并激活接收端窗口才能通话；HomeCall Host 会自动为你打开它。如果仍然连不上，重启 HomeCall Host 后再试。</p>
+    <h3>“此设备未配对（或已移除）。”</h3>
+    <p>这台设备的配对已被移除。获取新的配对码，重新配对即可。</p>
+    <h3>HomeCall 会录下通话或看到我的数据吗？</h3>
+    <p>不会。通话只在你自己的设备之间进行，也不会被录下来。详见<a href="/zh/apps/homecall/privacy/">隐私政策</a>。</p>
+  </section>
+
+  <section class="card">
+    <h2>联系我们</h2>
+    <p>如需报告问题或提问，请前往 <a href="https://github.com/Yiming-M/homecall/issues">GitHub Issues</a>。Issues 是公开的，请不要填写个人信息。如需私下报告安全问题，请使用同一仓库的 GitHub 私密漏洞报告功能。报告问题时，请注明你使用的设备和 HomeCall 版本（可在<em>设备设置</em>中查看）。</p>
+  </section>

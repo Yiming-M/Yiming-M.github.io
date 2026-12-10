@@ -1,0 +1,28 @@
+---
+/**
+ * HomeCall 的支持页：英文 /apps/homecall/support/，中文 /zh/apps/homecall/support/。
+ *
+ * 正文是 src/data/homecall/support.en.html 和 support.zh.html，从原页面原样拆出，不改写（见 HomeCallDoc.astro 开头的说明）。
+ * 标题沿用原页面的 meta title-en / title-zh-CN；英文描述沿用原页面的 meta description，
+ * 中文页没有原生的描述，用的是正文标题下的那一句（原文照搬）。
+ */
+import HomeCallDoc from "../../../../../components/apps/HomeCallDoc.astro";
+import { localeStaticPaths } from "../../../../../lib/routes";
+import en from "../../../../../data/homecall/support.en.html?raw";
+import zh from "../../../../../data/homecall/support.zh.html?raw";
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const isZh = locale === "zh";
+---
+
+<HomeCallDoc
+  locale={locale}
+  path="/apps/homecall/support/"
+  title={isZh ? "HomeCall 支持" : "HomeCall Support"}
+  description={isZh
+    ? "通过你自己的 Tailscale 网络，与家里进行私密视频通话和对讲。"
+    : "Set up HomeCall, fix common problems and get in touch."}
+  html={isZh ? zh : en}
+/>

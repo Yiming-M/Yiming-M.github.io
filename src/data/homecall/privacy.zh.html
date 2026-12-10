@@ -1,0 +1,77 @@
+  <h1>隐私政策</h1>
+  <p class="subtitle">2026 年 12 月 10 日起生效</p>
+
+  <section class="card summary">
+    <h2>简而言之</h2>
+    <p>HomeCall 不收集名字、通话信息、联系人或使用数据。你的通话、视频、设备名称和设置都只留在你家里的 Mac 和你自己的 Tailscale 网络中。HomeCall 没有账号、云服务、统计分析，也没有广告。唯一经过我们服务器的，是让锁屏的 iPhone 或 iPad 响铃的唤醒推送：它不包含任何名字，也不会被保存。为了防止滥用，推送中继会按设备标识符和 互联网地址保留请求计数，这些计数不与你关联，也不用于跟踪。</p>
+  </section>
+
+  <section class="card">
+    <h2>我们是谁</h2>
+    <p>Yiming Ma 开发了 HomeCall，并负责 HomeCall App 及下文所述的 HomeCall 推送中继。如需联系我们，请前往 <a href="https://github.com/Yiming-M/homecall/issues">GitHub Issues</a>。</p>
+  </section>
+
+  <section class="card">
+    <h2>HomeCall 如何工作</h2>
+    <p>HomeCall 由两部分组成，都由你自己运行：一台家里的 Mac（<em>主机 Mac</em>，运行 HomeCall Host App 或开源的 HomeCall 服务器），以及与它配对的设备（iPhone、iPad 和 Mac 版 HomeCall App，或网页浏览器）。它们通过你自己的 <a href="https://tailscale.com">Tailscale</a> 网络相互通信。我们不运营你的主机 Mac 或你的网络，也看不到经过它们的内容。</p>
+  </section>
+
+  <section class="card">
+    <h2>留在你自己设备上的数据</h2>
+    <ul>
+      <li><strong>通话和语音对讲。</strong>音频和视频直接在你的设备之间传输，或经由你自己主机 Mac 上的中继传输，全程使用 WebRTC（DTLS-SRTP）加密。不录音也不录像。</li>
+      <li><strong>设备名称、已配对设备列表和设置。</strong>保存在你的主机 Mac 上；App 的数据则保存在设备本身。</li>
+      <li><strong>配对。</strong>每台设备都会获得一个随机密钥。设备自己保存它（App 保存在钥匙串中）；主机 Mac 只保存它的哈希值。</li>
+      <li><strong>日志。</strong>你的主机 Mac 会在本地磁盘上记录通话和配对日志（时间、设备 ID 和名称）。我们从不接收这些日志。</li>
+    </ul>
+    <p>这些数据会一直留在你自己的主机 Mac 和设备上，直到你移除设备、删除 App，或从主机 Mac 上删除 HomeCall 的数据。</p>
+  </section>
+
+  <section class="card">
+    <h2>推送中继</h2>
+    <p>Apple 只允许 App 的开发者通过 Apple 推送通知服务（APNs）唤醒锁定的 iPhone 或 iPad。有人呼叫装有 HomeCall App 的设备时，你的主机 Mac 会请我们的推送中继向 Apple 发送唤醒推送，再由 Apple 送达设备。每次通话，中继会收到：</p>
+    <ul>
+      <li>设备的推送令牌（Apple 为推送分配给 App 的随机标识符）；</li>
+      <li>随机的通话 ID、呼叫设备的随机 ID（或“home”）、通话类型（语音、视频或对讲）以及停止响铃的时间；</li>
+      <li>你主机 Mac 的互联网地址，与任何互联网连接一样。</li>
+    </ul>
+    <p>它收不到名字、电话号码、你的设备在你网络里的地址、音频、视频或通话信令。中继将请求转发给 Apple 后不会保留。</p>
+    <p>App 还会直接向中继登记推送令牌，所以中继这时也会看到你设备的互联网地址。为了防止滥用，中继按互联网地址和每个推送令牌的加密指纹（从不保存令牌本身）保留请求计数，并记录某个令牌的旧句柄失效的时间。它不保留请求日志。运行中继的 Cloudflare 会在自己的日志中记录每个请求的互联网地址。</p>
+    <p>我们仅将这些数据用于送达唤醒推送。在英国和欧盟，我们的法律依据是提供你所请求的服务（送达来电唤醒推送），以及我们让 App 按预期为全家正常工作的正当利益。如果你只使用网页 App，或自行编写客户端 App 并使用自己的 APNs 密钥，就不会有任何数据经过中继。</p>
+  </section>
+
+  <section class="card">
+    <h2>Apple 和 Tailscale</h2>
+    <ul>
+      <li><strong>Apple</strong> 负责送达唤醒推送（见上文）、处理 App Store 购买，以及在你选择与开发者共享时提供崩溃报告。通话会出现在“电话”App 的“最近通话”中，iCloud 可能会将其同步到你的其他 Apple 设备。Apple 可能会在英国和欧盟以外地区处理这些服务，适用 Apple 的<a href="https://www.apple.com/legal/privacy/">隐私政策</a>。</li>
+      <li><strong>Tailscale</strong> 负责连接你的设备。你自己注册 Tailscale，适用它的<a href="https://tailscale.com/privacy-policy">隐私政策</a>。我们不会从 Tailscale 收到任何数据。</li>
+    </ul>
+    <p>我们不与任何其他第三方共享数据，HomeCall 也不包含任何统计分析、广告或跟踪 SDK。</p>
+  </section>
+
+  <section class="card">
+    <h2>权限与 Siri</h2>
+    <ul>
+      <li><strong>麦克风和相机：</strong>只在你通话和使用语音对讲时使用。</li>
+      <li><strong>本地网络：</strong>两台设备都在家时，通话可以直接连接。不允许的话，通话仍可通过 Tailscale 进行。</li>
+      <li><strong>通知：</strong>用于在来电未能响铃时（例如开启了专注模式，或设备无法连上主机 Mac 时）显示本地未接来电通知。这些通知只留在你的设备上。</li>
+      <li><strong>Siri：</strong>可选功能，让你可以说“用 HomeCall 给家里打电话”。Siri 所需的设备名称只留在你的设备上和 Apple 的 Siri 处理中。</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>儿童</h2>
+    <p>HomeCall 是一款家庭 App，孩子可能会在家长配对好的设备上使用。我们不收集任何人的姓名或其他个人信息，对儿童同样如此；推送中继只保留上文提到的防滥用计数。</p>
+  </section>
+
+  <section class="card">
+    <h2>删除数据与你的权利</h2>
+    <p>要删除某台设备的数据并停止向它发送唤醒推送，请在删除 App 前，在<em>设备设置</em>中选择<strong>移除此设备</strong>（或在另一台设备的<em>已配对的设备</em>中将其移除）。要删除主机 Mac 上 HomeCall 保存的所有内容，请移除 HomeCall 及其 <code>data</code> 文件夹。</p>
+    <p>除了上文所述、不指向任何人的防滥用计数，我们的推送中继不保留数据，因此我们不持有任何可提供、更正或删除的 App 数据。你可以随时通过移除设备或仅使用网页 App，停止中继为你的设备处理唤醒推送。</p>
+    <p>如有疑问或投诉，请前往 <a href="https://github.com/Yiming-M/homecall/issues">GitHub Issues</a>。Issues 是公开的，请不要填写个人信息。你的 GitHub 账号适用 GitHub 的隐私声明。如需私下报告安全问题，请使用同一仓库的 GitHub 私密漏洞报告功能。根据英国和欧盟的数据保护法律，你有权要求访问、更正或删除我们持有的任何个人数据，也有权限制或反对相关处理。在英国，你还可以联系信息专员办公室（ico.org.uk）；在欧盟，可以联系当地的数据保护机构。</p>
+  </section>
+
+  <section class="card">
+    <h2>变更</h2>
+    <p>如果本政策有变更，我们会更新本页内容和顶部的生效日期。如果变更后将收集比本页所述更多的数据，我们会先在 App 的更新说明中告知。</p>
+  </section>

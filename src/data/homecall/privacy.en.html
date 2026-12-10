@@ -1,0 +1,129 @@
+  <h1>Privacy Policy</h1>
+  <p class="subtitle">Effective 10 December 2026</p>
+
+  <section class="card summary">
+    <h2>In short</h2>
+    <p>HomeCall collects no names, calls, contacts or usage data. Your calls, video, device names and settings
+      stay on your own Mac at home and your own Tailscale network. There are no HomeCall accounts, no HomeCall
+      cloud, no analytics and no advertising. The only thing that passes through a server we run is the wake-up
+      that makes a locked iPhone or iPad ring. It carries no names and is not kept; to limit abuse, the relay
+      keeps request counters for each device identifier and internet address, which are not linked to you and
+      are not used for tracking.</p>
+  </section>
+
+  <section class="card">
+    <h2>Who we are</h2>
+    <p>HomeCall is made by Yiming Ma, who is responsible for the HomeCall app
+      and the HomeCall push relay described below. You can reach us through
+      <a href="https://github.com/Yiming-M/homecall/issues">GitHub Issues</a>.</p>
+  </section>
+
+  <section class="card">
+    <h2>How HomeCall works</h2>
+    <p>HomeCall has two parts you run yourself: a Mac at home (the <em>host Mac</em>, running the HomeCall
+      Host app or the open-source HomeCall server) and the devices you pair with it (the HomeCall app for
+      iPhone, iPad and Mac, or a web browser). They talk to each other over your own
+      <a href="https://tailscale.com">Tailscale</a> network. We do not operate your host Mac or your network,
+      and we cannot see what passes through them.</p>
+  </section>
+
+  <section class="card">
+    <h2>What stays on your own devices</h2>
+    <ul>
+      <li><strong>Calls and Voice Intercom.</strong> Audio and video go directly between your devices, or
+        through a relay on your own host Mac, encrypted with WebRTC (DTLS-SRTP). Nothing is recorded.</li>
+      <li><strong>Device names, the list of paired devices and settings.</strong> Stored on your host Mac and,
+        for the app, on the device itself.</li>
+      <li><strong>Pairing.</strong> Each device gets a random key. The device keeps it (in the Keychain for
+        the app); the host Mac stores only a hash of it.</li>
+      <li><strong>Logs.</strong> Your host Mac keeps a log of calls and pairings (times, device IDs and names)
+        on its own disk. We never receive it.</li>
+    </ul>
+    <p>This data stays on your own host Mac and devices until you remove a device, delete the app or remove
+      HomeCall’s data from your host Mac.</p>
+  </section>
+
+  <section class="card">
+    <h2>The push relay</h2>
+    <p>Apple lets only an app’s developer wake it on a locked iPhone or iPad, through Apple Push Notification
+      service (APNs). When someone calls a device running the HomeCall app, your host Mac asks our push relay
+      to send a wake-up to Apple, and Apple delivers it to the device. For each call, the relay receives:</p>
+    <ul>
+      <li>the device’s push token (a random identifier Apple gives the app for pushes);</li>
+      <li>a random call ID, the calling device’s random ID (or “home”), the kind of call (audio, video or
+        intercom) and when it stops ringing;</li>
+      <li>the internet address of your host Mac, as with any internet connection.</li>
+    </ul>
+    <p>It receives no names, no phone numbers, no addresses of your devices on your network, no audio, no
+      video and no call signalling. The relay forwards the request to Apple and does not keep it afterwards.</p>
+    <p>The app also registers its push token with the relay directly, so the relay sees your device’s internet
+      address when it does. To limit abuse, the relay keeps request counters per internet address and per
+      keyed fingerprint of each push token (never the token itself), and the time a token’s older handles
+      stopped working. It keeps no request log. Cloudflare, which runs the relay, records each request’s
+      internet address in its own logs.</p>
+    <p>We process this data only to deliver the wake-up. In the UK and EU, our legal basis is performing the
+      service you asked for (delivering incoming-call wake-ups) and our legitimate interest in making the app
+      work as expected for everyone in your household. If you use only the web app, or write your own client
+      app with your own APNs key, nothing goes through the relay.</p>
+  </section>
+
+  <section class="card">
+    <h2>Apple and Tailscale</h2>
+    <ul>
+      <li><strong>Apple</strong> delivers the push wake-ups (see above), handles App Store purchases and, if
+        you choose to share them with developers, crash reports. Calls appear in the Phone app’s Recents,
+        which iCloud may sync to your other Apple devices. Apple may process these services outside the UK and
+        EU; Apple’s <a href="https://www.apple.com/legal/privacy/">privacy policy</a> applies.</li>
+      <li><strong>Tailscale</strong> connects your devices. You sign up with Tailscale yourself, and its
+        <a href="https://tailscale.com/privacy-policy">privacy policy</a> applies. We receive nothing from
+        Tailscale.</li>
+    </ul>
+    <p>We do not share data with any other third parties, and HomeCall includes no analytics, advertising or
+      tracking SDKs.</p>
+  </section>
+
+  <section class="card">
+    <h2>Permissions and Siri</h2>
+    <ul>
+      <li><strong>Microphone and camera:</strong> only for calls and Voice Intercom, while you use them.</li>
+      <li><strong>Local network:</strong> so calls can connect directly when both devices are at home.
+        Without it, calls still work over Tailscale.</li>
+      <li><strong>Notifications:</strong> for local missed-call notifications when an incoming call could not
+        ring through (for example, while a Focus is on or your device cannot reach the host Mac). These stay
+        on your device.</li>
+      <li><strong>Siri:</strong> optional, so you can say “Call home with HomeCall”. The device names Siri
+        needs stay on your device and with Apple’s Siri processing.</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Children</h2>
+    <p>HomeCall is a family app and children may use it on devices a parent has paired. We collect no names or
+      other personal details from anyone, including children; the push relay keeps only the abuse-prevention
+      counters described above.</p>
+  </section>
+
+  <section class="card">
+    <h2>Deleting data and your rights</h2>
+    <p>To remove a device’s data and stop push wake-ups to it, choose <strong>Remove this device</strong> in
+      <em>Device Settings</em> (or remove it under <em>Paired devices</em> on another device) before deleting
+      the app. To remove everything HomeCall stores on your host Mac, remove HomeCall and its
+      <code>data</code> folder.</p>
+    <p>Apart from the abuse-prevention counters described above, which name no one, our push relay keeps no data,
+      so we hold no app data about you to provide, correct or delete.
+      You can stop the relay from processing wake-ups for your device at any time by removing the device or
+      using only the web app.</p>
+    <p>For questions or complaints, please use <a href="https://github.com/Yiming-M/homecall/issues">GitHub Issues</a>. Issues are public, so
+      do not include personal details. Your GitHub account is covered by GitHub’s privacy statement. To report a
+      security problem privately, use GitHub’s private vulnerability reporting on the same repository. Under UK
+      and EU data protection law, you have the right to ask for access to, correction of or deletion of any
+      personal data we hold, and to restrict or object to processing. In the UK, you can also contact the
+      Information Commissioner’s Office (ico.org.uk); in the EU, you can contact your local data protection
+      authority.</p>
+  </section>
+
+  <section class="card">
+    <h2>Changes</h2>
+    <p>If this policy changes, we will update this page and the date at the top. If a change means we would
+      start collecting more data than described here, we will say so in the app’s release notes first.</p>
+  </section>

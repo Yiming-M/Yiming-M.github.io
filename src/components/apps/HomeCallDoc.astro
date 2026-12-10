@@ -1,0 +1,176 @@
+---
+/**
+ * HomeCall 的隐私政策页和支持页共用的外壳：
+ * /apps/homecall/privacy/、/apps/homecall/support/（中文加 /zh 前缀）。
+ *
+ * 正文来自 src/data/homecall/<page>.<en|zh>.html：从作者 homecall 仓库的 store/pages/（发布目录
+ * homecall-release/pages/）里原样拆出来的英文块和中文块（原文件用 data-lang 和 lang.js 在一页里切换语言），
+ * 2026-12-10 迁到本站。这两页已定稿，隐私政策要与 App Store Connect 里的 App 隐私申报一致：
+ * 只能原样替换片段文件，不改写、不润色。片段里只改过链接：原来的 ../privacy/ 换成了本站地址。
+ *
+ * 本组件只负责版式：顶部是 HomeCall 图标和名字（链接到产品页），中间是正文片段，底部是支持页和隐私页的互链
+ * （文字照搬原页面的页脚）。正文是原样插入的 HTML，Astro 的局部样式管不到，所以样式都写在 .hc-doc :global(...) 下。
+ * 片段里用到的类名（沿用原页面）：.subtitle（标题下的一行）、.card（每一节）、.summary（开头的摘要）、.muted（小字说明）。
+ * 不加任何第三方脚本、统计或追踪。
+ */
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { localePath, type Locale } from "../../lib/site";
+import icon from "../../assets/apps/homecall/icon.svg";
+
+interface Props {
+  locale: Locale;
+  /** 与语言无关的路径，如 "/apps/homecall/privacy/"。 */
+  path: string;
+  title: string;
+  description: string;
+  /** 正文片段（原页面中对应语言的那一块）。 */
+  html: string;
+}
+
+const { locale, path, title, description, html } = Astro.props;
+---
+
+<BaseLayout locale={locale} path={path} title={title} description={description}>
+  <article class="hc-doc" data-pagefind-body>
+    <a class="brand" href={localePath(locale, "/apps/homecall/")} data-pagefind-ignore>
+      <img src={icon.src} width="40" height="40" alt="" />HomeCall
+    </a>
+
+    <div class="body" set:html={html} />
+
+    <footer class="doc-footer" data-pagefind-ignore>
+      <a href={localePath(locale, "/apps/homecall/support/")}>Support · 支持</a>
+      <a href={localePath(locale, "/apps/homecall/privacy/")}>Privacy · 隐私</a>
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  /* 单栏，正文宽度与 About Me 相同 */
+  .hc-doc {
+    max-width: calc(var(--measure) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: var(--space-12) var(--gutter) 0;
+  }
+
+  @media (min-width: 900px) {
+    .hc-doc {
+      padding-top: var(--space-16);
+    }
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
+    color: var(--text-primary);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .brand:hover {
+    color: var(--accent);
+  }
+
+  .brand img {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .body {
+    display: grid;
+    gap: var(--space-8);
+    margin-top: var(--space-8);
+  }
+
+  .hc-doc :global(h1) {
+    font-size: var(--text-3xl);
+    line-height: 1.2;
+  }
+
+  /* 标题下的生效日期或一句话介绍，紧贴标题 */
+  .hc-doc :global(.subtitle) {
+    margin-top: calc(var(--space-2) - var(--space-8));
+    color: var(--text-secondary);
+    font-size: var(--text-lg);
+  }
+
+  .hc-doc :global(.card h2) {
+    font-size: var(--text-xl);
+  }
+
+  .hc-doc :global(.card h3) {
+    margin-top: var(--space-6);
+    font-size: var(--text-base);
+    font-weight: 500;
+  }
+
+  .hc-doc :global(.card h2 + h3) {
+    margin-top: var(--space-3);
+  }
+
+  .hc-doc :global(.card p),
+  .hc-doc :global(.card ul) {
+    margin-top: var(--space-3);
+  }
+
+  .hc-doc :global(.card h3 + p) {
+    margin-top: var(--space-1);
+  }
+
+  .hc-doc :global(.card ul) {
+    padding-left: 1.25em;
+  }
+
+  .hc-doc :global(.card li + li) {
+    margin-top: var(--space-2);
+  }
+
+  .hc-doc :global(.card strong) {
+    font-weight: 500;
+  }
+
+  /* 正文里的 <em> 都是界面上的名称（如 Device Settings、Pair a Device…）。站点字体的斜体切片不含基本拉丁字母，
+   * 英文斜体会退回系统字体、和正文对不齐，所以这里和中文页一样不用斜体，改用中等字重。 */
+  .hc-doc :global(.card em) {
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  /* 开头的摘要：浮起的一块，左边一道强调色 */
+  .hc-doc :global(.summary) {
+    padding: var(--space-4) var(--space-6);
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius-surface);
+    background: var(--surface);
+  }
+
+  .hc-doc :global(.summary h2) {
+    font-size: var(--text-lg);
+  }
+
+  .hc-doc :global(.muted) {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  /* 正文里的命令和地址较长，手机上允许在任意处断行，避免撑出横向滚动 */
+  .hc-doc :global(code) {
+    padding: 0.1em 0.3em;
+    border-radius: 4px;
+    background: var(--surface-subtle);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+
+  .doc-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+    margin-top: var(--space-12);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border-subtle);
+    font-size: var(--text-sm);
+  }
+</style>
