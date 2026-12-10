@@ -1,0 +1,168 @@
+---
+/**
+ * Apps 栏目页：英文 /apps/，中文 /zh/apps/（设计文档 §2）。
+ * 作者业余时间做的 App，每个一条：图标、名字、一句话介绍、支持的平台，整条链接到它的产品页 /apps/<slug>/。
+ *
+ * 新增 App：先做好它的产品页（src/pages/[...locale]/apps/<slug>/），把图标放进 src/assets/apps/<slug>/，
+ * 再在下面的 `apps` 里加一项。列表顺序就是页面上的顺序（新的放前面）。
+ * 一句话介绍照抄产品页的 tagline，不另写，免得两处说法不一致。
+ */
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import { localeStaticPaths, sections } from "../../../lib/routes";
+import { localePath, localize, site, type LocalizedText } from "../../../lib/site";
+import homecallIcon from "../../../assets/apps/homecall/icon.svg";
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const isZh = locale === "zh";
+const section = sections.find((item) => item.key === "apps")!;
+const title = localize(locale, section.label);
+
+type App = {
+  slug: string;
+  name: LocalizedText;
+  /** 中文页上跟在中文名后面的英文名（如家音的 HomeCall）；中英文名相同时不写。 */
+  enNameOnZh?: string;
+  icon: ImageMetadata;
+  tagline: LocalizedText;
+  /** 支持的平台，按产品页的写法。 */
+  platforms: LocalizedText;
+};
+
+const apps: App[] = [
+  {
+    slug: "homecall",
+    name: { en: "HomeCall", zh: "家音" },
+    enNameOnZh: "HomeCall",
+    icon: homecallIcon,
+    tagline: {
+      en: "Private video calls and intercom for your home, over your own Tailscale network.",
+      zh: "通过你自己的 Tailscale 网络，与家里进行私密视频通话和对讲。",
+    },
+    platforms: { en: "iPhone · iPad · Mac · Web", zh: "iPhone · iPad · Mac · 网页版" },
+  },
+];
+---
+
+<BaseLayout
+  locale={locale}
+  path={section.path}
+  title={title}
+  description={isZh ? `${site.nameZh}业余时间做的 App。` : `Spare-time apps by ${site.name}.`}
+>
+  <div class="page">
+    <header class="page-header">
+      <h1>{title}</h1>
+      <p class="lead">{isZh ? "业余时间做的 App。" : "Apps I make in my spare time."}</p>
+    </header>
+
+    <ul class="apps" role="list">
+      {
+        apps.map((app) => (
+          <li>
+            <a class="app" href={localePath(locale, `/apps/${app.slug}/`)}>
+              <img class="icon" src={app.icon.src} width="72" height="72" alt="" />
+              <div class="text">
+                <h2>
+                  {localize(locale, app.name)}
+                  {isZh && app.enNameOnZh && (
+                    <span class="alt-name" lang="en">
+                      {app.enNameOnZh}
+                    </span>
+                  )}
+                </h2>
+                <p class="tagline">{localize(locale, app.tagline)}</p>
+                <p class="platforms">{localize(locale, app.platforms)}</p>
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  /* 与论文列表同宽的单栏。 */
+  .page {
+    max-width: calc(var(--measure) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: var(--space-16) var(--gutter) 0;
+  }
+
+  .page-header {
+    margin-bottom: var(--space-12);
+  }
+
+  h1 {
+    font-size: var(--text-3xl);
+  }
+
+  .lead {
+    margin-top: var(--space-4);
+    color: var(--text-secondary);
+  }
+
+  .apps {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .apps li {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  /* 整条是一个链接：左边图标，右边名字、介绍和平台。 */
+  .app {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-6);
+    padding: var(--space-6) 0;
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .icon {
+    flex: none;
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  h2 {
+    font-size: var(--text-xl);
+    line-height: 1.35;
+    transition: color var(--duration-fast) var(--ease);
+  }
+
+  .app:hover h2 {
+    color: var(--accent);
+  }
+
+  .alt-name {
+    margin-left: var(--space-2);
+    color: var(--text-secondary);
+    font-size: var(--text-base);
+    font-weight: 400;
+  }
+
+  .tagline {
+    margin-top: var(--space-1);
+  }
+
+  .platforms {
+    margin-top: var(--space-2);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  @media (max-width: 479.98px) {
+    .app {
+      gap: var(--space-4);
+    }
+
+    .icon {
+      width: 3.5rem;
+      height: 3.5rem;
+    }
+  }
+</style>

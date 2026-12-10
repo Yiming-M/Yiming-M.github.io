@@ -2,7 +2,7 @@
 /**
  * HomeCall（家音）的产品页：英文 /apps/homecall/，中文 /zh/apps/homecall/。
  *
- * 这是作者做的一个 App 的介绍页，不在导航的四个栏目里（设计文档 §2）。App Store 上的 App、
+ * 这是作者做的一个 App 的介绍页，属于 Apps 栏目（列表在 /apps/，设计文档 §2）。App Store 上的 App、
  * 免费的网页版、免费的主机 App HomeCall Host 和开源服务器都在这一页介绍。
  * 版式沿用阅读页（About Me）：单栏、安静；只有截图一排横向滚动，宽度放到整个内容区。
  *
@@ -22,7 +22,7 @@
  */
 import { Image } from "astro:assets";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
-import { localeStaticPaths } from "../../../../lib/routes";
+import { localeStaticPaths, sections } from "../../../../lib/routes";
 import { localePath, localize, type LocalizedText } from "../../../../lib/site";
 import icon from "../../../../assets/apps/homecall/icon.svg";
 import iphoneVideo from "../../../../assets/apps/homecall/iphone-4-outgoing-connected.png";
@@ -37,6 +37,7 @@ export const getStaticPaths = localeStaticPaths;
 const { locale } = Astro.props;
 const isZh = locale === "zh";
 const t = (text: LocalizedText) => localize(locale, text);
+const appsLabel = t(sections.find((item) => item.key === "apps")!.label);
 
 /** 外部链接。App Store 链接在 App 通过审核之前打不开（作者 2026-12-10 说明）。 */
 const urls = {
@@ -295,6 +296,7 @@ const appJsonLd = {
   <article class="app" data-pagefind-body>
     <!-- 开头：图标、名字、一句话介绍、导语、购买按钮和两个次要链接 -->
     <div class="column top">
+      <a class="back" href={localePath(locale, "/apps/")} data-pagefind-ignore><span aria-hidden="true">←</span> {appsLabel}</a>
       <header class="hero">
         <img class="app-icon" src={icon.src} width="112" height="112" alt="" />
         <div class="hero-text">
@@ -500,6 +502,20 @@ const appJsonLd = {
   .top {
     display: grid;
     gap: var(--space-6);
+  }
+
+  /* 返回 Apps 栏目页，与论文、文章详情页的写法相同 */
+  .back {
+    display: inline-flex;
+    gap: var(--space-2);
+    justify-self: start;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .back:hover {
+    color: var(--text-primary);
   }
 
   .actions {

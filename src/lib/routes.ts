@@ -1,14 +1,14 @@
 /**
  * 站点的栏目与路由表。
  *
- * - `sections`：导航里的四个标签（设计文档 §2），顺序就是导航上的顺序。
+ * - `sections`：导航里的五个标签（设计文档 §2），顺序就是导航上的顺序。
  *   页头（SiteHeader）、站点地图（sitemap.xml.ts）都从这里读取，增删栏目只改这一处。
  * - `localeStaticPaths`：配合 `src/pages/[...locale]/` 下的页面使用，
  *   让同一个页面文件同时生成英文版（根路径）和中文版（/zh 前缀）。
  */
 import type { Locale, LocalizedText } from "./site";
 
-export type SectionKey = "about" | "publications" | "posts" | "albums";
+export type SectionKey = "about" | "publications" | "posts" | "albums" | "apps";
 
 export type Section = {
   key: SectionKey;
@@ -22,6 +22,7 @@ export const sections: Section[] = [
   { key: "publications", path: "/publications/", label: { en: "Publications", zh: "论文" } },
   { key: "posts", path: "/posts/", label: { en: "Posts", zh: "文章" } },
   { key: "albums", path: "/albums/", label: { en: "Albums", zh: "相册" } },
+  { key: "apps", path: "/apps/", label: { en: "Apps", zh: "应用" } },
 ];
 
 /**
