@@ -10,7 +10,9 @@
  * - App Store 商店文案：作者 homecall 仓库的 store/metadata/en-GB/ 和 zh-Hans/（名称、副标题、描述）；
  * - 开源版 README：github.com/Yiming-M/homecall 的 README.md（网页版、HomeCall Host、从源码安装、许可证）；
  * - 支持页 /apps/homecall/support/（“三步完成设置”）；
- * - 价格、App Store 链接、Homebrew 命令：作者在任务说明里给出。
+ * - 价格、App Store 链接、Homebrew 命令：作者在任务说明里给出；
+ * - 2026-12-11 作者给的定稿文案，原样使用、不改写：购买说明后面的网页版一句（webNote）、“你需要”三条（needs）、
+ *   “日常使用”一节（usage），以及中文“像电话一样响铃”里 Siri 那句。
  * 文案先由 agent 起草，再经 Gemini 润色（作者要求），最后由 agent 逐句对照上面的出处核对。
  *
  * 截图：src/assets/apps/homecall/，从作者的 store/screenshots/ 里挑选（iPhone 6.9"、iPad 13"、Mac），
@@ -70,6 +72,7 @@ const copy = {
   },
   buy: { en: "App Store · £2.99", zh: "App Store · £2.99" },
   buyNote: { en: "One purchase for iPhone, iPad and Mac.", zh: "一次购买，iPhone、iPad 和 Mac 通用。" },
+  webNote: { en: "Or use HomeCall free in Safari or Chrome.", zh: "也可以在 Safari 或 Chrome 中免费使用。" },
   setupLink: { en: "Set up the Mac at home", zh: "设置家里的 Mac" },
   sourceLink: { en: "Source code on GitHub", zh: "GitHub 上的源代码" },
   shotsHeading: { en: "Screenshots", zh: "截图" },
@@ -94,7 +97,7 @@ const copy = {
       title: { en: "Rings like a phone call", zh: "像电话一样响铃" },
       body: {
         en: "On iPhone and iPad, calls arrive like any other phone call, even when the device is locked. They appear in Recents and work with AirPods and the speaker. Switch between audio and video at any time, or ask Siri: “Call home with HomeCall”.",
-        zh: "在 iPhone 和 iPad 上，来电与普通电话一样，设备锁定时也会响铃。通话会显示在“最近通话”中，支持 AirPods 和扬声器。你可以随时在语音和视频之间切换，也可以对 Siri 说：“用 HomeCall 给家里打电话”。",
+        zh: "在 iPhone 和 iPad 上，来电与普通电话一样，设备锁定时也会响铃。通话会显示在“最近通话”中，支持 AirPods 和扬声器。你可以随时在语音和视频之间切换，也可以对 Siri 说：“用家音给家里打电话”。",
       },
     },
     {
@@ -160,12 +163,16 @@ const copy = {
   needsHeading: { en: "What you need", zh: "你需要" },
   needs: [
     {
-      en: "A Mac that stays at home and powered on. A Mac mini is ideal; a MacBook works if it stays plugged in.",
-      zh: "一台放在家里、保持开机的 Mac。Mac mini 最合适；MacBook 只要一直连接电源也可以。",
+      en: "A Mac that stays switched on at home, running the free HomeCall Host app (macOS 14 or later). A Mac mini is ideal; a MacBook also works if it stays plugged in. You don't need to buy the HomeCall app for this Mac.",
+      zh: "一台放在家里、保持开机的 Mac，运行免费的 HomeCall Host（macOS 14 及以上）。Mac mini 最合适，MacBook 一直插着电源也可以。这台 Mac 不需要购买家音 App。",
     },
     {
-      en: "Tailscale on that Mac and on every iPhone, iPad and Mac that calls it, signed in to the same account. Tailscale is free for personal use.",
-      zh: "在这台 Mac 以及每台要呼叫它的 iPhone、iPad 和 Mac 上安装 Tailscale，并登录同一个账号。Tailscale 个人使用免费。",
+      en: "Tailscale on that Mac and every device that calls it, all in the same tailnet: sign in to the same Tailscale account, or invite family members to your tailnet. Tailscale is free for personal use.",
+      zh: "在这台 Mac 和每台要呼叫它的设备上安装 Tailscale，并加入同一个 tailnet：登录同一个 Tailscale 账号，或邀请家人加入你的 tailnet。Tailscale 个人使用免费。",
+    },
+    {
+      en: "On the devices you call from: the HomeCall app (iOS 26, iPadOS 26, macOS 26 or later), or use it free in Safari or Chrome.",
+      zh: "在用来呼叫的设备上：安装家音 App（iOS 26、iPadOS 26 或 macOS 26 及以上），或者直接用 Safari 或 Chrome 免费使用。",
     },
   ],
   steps: [
@@ -188,6 +195,38 @@ const copy = {
       body: {
         en: "With Tailscale connected, scan the QR code with the iPhone or iPad Camera app, or open the HomeCall app (or the address in Safari) and enter the address and pairing code. Name the device and tap Pair.",
         zh: "连接 Tailscale 后，用 iPhone 或 iPad 的相机扫描二维码，或打开家音 App（或在 Safari 中打开该地址），输入地址和配对码。为设备命名，然后点按“配对”。",
+      },
+    },
+  ],
+  /** 日常使用：每条的 label 带冒号，页面上加粗显示，后面接 body（原文按“标题：说明”的格式给出）。 */
+  usageHeading: { en: "Everyday use", zh: "日常使用" },
+  usage: [
+    {
+      label: { en: "Call home:", zh: "给家里打电话：" },
+      body: {
+        en: "open HomeCall and tap Video, Audio or Intercom under Call Home. Other paired devices appear below, each with its own call buttons.",
+        zh: "打开家音，在「呼叫家里」下点「视频」「语音」或「对讲」。其他已配对的设备列在下方，每台都有各自的通话按钮。",
+      },
+    },
+    {
+      label: { en: "Answer at home:", zh: "在家里接听：" },
+      body: {
+        en: "the Mac at home rings through its speaker, even when the window is in the background. Click Answer, Answer with video, or Answer (listen only). The camera turns on only when someone answers with video.",
+        zh: "家里的 Mac 会通过扬声器响铃，即使窗口在后台也会响。点「接听」「视频接听」或「接听（仅收听）」。只有选择「视频接听」时，摄像头才会打开。",
+      },
+    },
+    {
+      label: { en: "Intercom:", zh: "对讲：" },
+      body: {
+        en: "no one needs to answer. A chime plays, then your voice comes through the speaker at home. Someone there can click Talk back to reply.",
+        zh: "不需要有人接听。先响一声提示音，你的声音就会直接从家里的扬声器播出来。家里的人可以点「回话」来回应。",
+      },
+    },
+    {
+      label: { en: "Answer on iPhone or iPad:", zh: "在 iPhone 或 iPad 上接听：" },
+      body: {
+        en: "calls arrive on the normal call screen, even when your device is locked. During a call, you can switch between audio and video, or use AirPods or the speaker.",
+        zh: "来电会显示在系统来电界面，锁屏时也一样。通话中可以在语音和视频之间切换，也可以选择用 AirPods 或扬声器。",
       },
     },
   ],
@@ -314,7 +353,7 @@ const appJsonLd = {
         <a class="secondary" href="#setup">{t(copy.setupLink)}</a>
         <a class="secondary" href={urls.github}>{t(copy.sourceLink)}</a>
       </div>
-      <p class="buy-note">{t(copy.buyNote)}</p>
+      <p class="buy-note">{t(copy.buyNote)}{isZh ? "" : " "}{t(copy.webNote)}</p>
       <p class="doc-links">
         <a href={urls.privacy}>{isZh ? "隐私政策" : "Privacy policy"}</a> · <a href={urls.support}>{isZh ? "支持" : "Support"}</a>
       </p>
@@ -415,6 +454,21 @@ const appJsonLd = {
         </ol>
 
         <p class="section-body"><a href={urls.github}>{t(copy.sourceNote)}</a></p>
+      </section>
+
+      <section aria-labelledby="usage-heading">
+        <h2 id="usage-heading">{t(copy.usageHeading)}</h2>
+        <ul class="usage" role="list">
+          {
+            copy.usage.map((item) => (
+              <li>
+                <strong>{t(item.label)}</strong>
+                {isZh ? "" : " "}
+                {t(item.body)}
+              </li>
+            ))
+          }
+        </ul>
       </section>
 
       <p class="languages">{t(copy.languages)}</p>
@@ -659,6 +713,20 @@ const appJsonLd = {
   .features dd {
     margin-top: var(--space-1);
     color: var(--text-secondary);
+  }
+
+  /* 日常使用：与“功能”一样，每条之间一条细线；开头的“标题：”加粗，说明接在同一行 */
+  .usage {
+    margin-top: var(--space-3);
+  }
+
+  .usage li {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .usage strong {
+    font-weight: 500;
   }
 
   /* 使用方式：四张卡片，宽屏两列，手机一列 */
