@@ -11,6 +11,7 @@ import BaseLayout from "../../../layouts/BaseLayout.astro";
 import { localeStaticPaths, sections } from "../../../lib/routes";
 import { localePath, localize, site, type LocalizedText } from "../../../lib/site";
 import homecallIcon from "../../../assets/apps/homecall/icon.svg";
+import nextplyIcon from "../../../assets/apps/nextply/icon.svg";
 
 export const getStaticPaths = localeStaticPaths;
 
@@ -31,6 +32,16 @@ type App = {
 };
 
 const apps: App[] = [
+  {
+    slug: "nextply",
+    name: { en: "Nextply", zh: "Nextply" },
+    icon: nextplyIcon,
+    tagline: {
+      en: "Watches the Duolingo Chess board on your screen and politely suggests your next move, using a local chess engine.",
+      zh: "看着屏幕上的 Duolingo Chess 棋盘，用本地国际象棋引擎替你盘算下一步。",
+    },
+    platforms: { en: "Mac (Apple silicon)", zh: "Mac（Apple 芯片）" },
+  },
   {
     slug: "homecall",
     name: { en: "HomeCall", zh: "家音" },

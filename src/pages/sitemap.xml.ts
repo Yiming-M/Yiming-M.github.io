@@ -25,6 +25,7 @@ export const GET: APIRoute = async ({ site }) => {
     "/apps/homecall/",
     "/apps/homecall/privacy/",
     "/apps/homecall/support/",
+    "/apps/nextply/",
   ];
   const url = (locale: "en" | "zh", path: string) => new URL(localePath(locale, path), site).href;
 

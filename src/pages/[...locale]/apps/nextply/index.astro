@@ -1,0 +1,641 @@
+---
+/**
+ * Nextply 的产品页：英文 /apps/nextply/，中文 /zh/apps/nextply/。
+ *
+ * Nextply 是作者做的一个 Mac App：看着浏览器里 Duolingo Chess 的棋盘，轮到你时用本机的国际象棋引擎提示下一步。
+ * 属于 Apps 栏目（列表在 /apps/，设计文档 §2）。版式沿用 HomeCall 的产品页（单栏、安静，截图一排放宽到整个内容区），
+ * 但更简单：免费开源、不上 App Store，没有单独的隐私页和支持页，隐私写在本页，求助走 GitHub Issues。
+ * 语气按作者要求（2026-12-14）写得轻松搞笑一点。
+ *
+ * 文案来源（改文案时，所有事实都要能在这些地方找到出处，AGENTS.md 规则 5）：
+ * - github.com/Yiming-M/nextply 的 README.md（2026-12-14，对应 1.0.2）：功能、安装、和 Oscar 下棋的步骤、隐私、许可证；
+ * - 同一仓库的 Docs/Decisions.md：名字的来历（“next ply”，下一个半回合）、作者做它的目的（赢 Oscar）；
+ * - 仓库简介（GitHub 的 description）：一句话介绍。
+ * “请别拿它对付真人”是作者同意加上的提醒（README 只说它是为和 Oscar 下棋做的）。
+ * 文案先由 agent 起草，再经 Gemini 润色（作者要求），最后由 agent 逐句对照上面的出处核对。
+ *
+ * 截图：src/assets/apps/nextply/，2026-12-14 用 1.0.2 截的窗口，中英文界面各一套（中文页用中文截图）。
+ * 实战截图对着的是仓库里自制的测试棋盘 Fixtures/TestBoard/board.html，不是 Duolingo 的画面：
+ * Duolingo 的美术素材不能出现在这里（仓库的 Decisions.md 也这么规定）。
+ * 图标：src/assets/apps/nextply/icon.svg，由仓库 Nextply/AppIcon.icon 里的两层 SVG（棋盘、箭头）和底色拼成，没有玻璃效果。
+ */
+import { Image } from "astro:assets";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { localeStaticPaths, sections } from "../../../../lib/routes";
+import { localePath, localize, type LocalizedText } from "../../../../lib/site";
+import icon from "../../../../assets/apps/nextply/icon.svg";
+import liveEn from "../../../../assets/apps/nextply/live-en.png";
+import liveZh from "../../../../assets/apps/nextply/live-zh.png";
+import analysisEn from "../../../../assets/apps/nextply/analysis-en.png";
+import analysisZh from "../../../../assets/apps/nextply/analysis-zh.png";
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props;
+const isZh = locale === "zh";
+const t = (text: LocalizedText) => localize(locale, text);
+const appsLabel = t(sections.find((item) => item.key === "apps")!.label);
+
+/** 外部链接 */
+const urls = {
+  github: "https://github.com/Yiming-M/nextply",
+  download: "https://github.com/Yiming-M/nextply/releases/latest",
+  issues: "https://github.com/Yiming-M/nextply/issues",
+  homebrew: "https://brew.sh",
+};
+
+const brewCommand = "brew install --cask yiming-m/nextply/nextply";
+const uninstallCommand = "brew uninstall --cask nextply";
+
+/** 页面文案（中英文） */
+const copy = {
+  description: {
+    en: "Nextply is a free Mac app that reads the Duolingo Chess board off your screen and suggests your next move with a local chess engine.",
+    zh: "Nextply 是一个免费的 Mac App：直接读取屏幕上的 Duolingo Chess 棋盘，用本地国际象棋引擎提示你的下一步。",
+  },
+  tagline: {
+    en: "Watches the Duolingo Chess board on your screen and politely suggests your next move, using a local chess engine.",
+    zh: "看着屏幕上的 Duolingo Chess 棋盘，用本地国际象棋引擎替你盘算下一步。",
+  },
+  lead: {
+    en: "I wanted to beat Oscar, Duolingo's computer chess opponent, so I did the sensible thing and built a Mac app. Nextply watches the board in your browser, and on your turn it shows the best move, how the game stands and the top three lines. You still make every move yourself: Nextply never clicks, types or plays for you. The glory—and the blunders—are all yours.",
+    zh: "我想赢下 Duolingo 的电脑对手 Oscar，于是做了个相当克制的决定：写一个 Mac App。Nextply 盯着浏览器里的棋盘，轮到你时给出最佳着法、当前局势和前三条候选变化。棋还是得你自己走——Nextply 从不替你点击、打字或下棋。赢了算你的，漏着也算你的。",
+  },
+  nameNote: {
+    en: "The name comes from “next ply”: in chess, a ply is a half-move—one move by one side.",
+    zh: "名字取自国际象棋里的“next ply”（下一个半回合）：一方走一步，就是一个 ply。",
+  },
+  download: { en: "Download for Mac", zh: "下载 Mac 版" },
+  brewLink: { en: "Install with Homebrew", zh: "用 Homebrew 安装" },
+  sourceLink: { en: "Source code on GitHub", zh: "GitHub 上的源代码" },
+  downloadNote: {
+    en: "Free and open source. Needs a Mac with Apple silicon and macOS 27 or later.",
+    zh: "免费、开源，需要 Apple 芯片的 Mac 和 macOS 27 或更高版本。",
+  },
+  shotsHeading: { en: "Screenshots", zh: "截图" },
+  shotsNote: {
+    en: "In these screenshots, Nextply is watching a home-made test board rather than Duolingo. It calls the other side Oscar anyway.",
+    zh: "截图里 Nextply 盯着的是自制的测试棋盘，不是 Duolingo。不过它照样把对面叫作 Oscar。",
+  },
+  featuresHeading: { en: "What it does", zh: "功能" },
+  features: [
+    {
+      title: { en: "Live", zh: "实战" },
+      body: {
+        en: "Pick the browser window with Duolingo Chess and draw a box around the board. Nextply recognises the pieces, follows both sides' moves, and on your turn draws the best move as an arrow on its own copy of the board.",
+        zh: "选中 Duolingo Chess 所在的浏览器窗口，框住棋盘。Nextply 认出棋子后，会跟住双方的每一步，轮到你时在自己的棋盘上用箭头标出最佳着法。",
+      },
+    },
+    {
+      title: { en: "Analysis", zh: "分析" },
+      body: {
+        en: "Set up any position by playing moves or pasting a FEN, and see the best move, how the position stands and the top three lines. Handy for asking, after the fact, what on earth went wrong.",
+        zh: "自己走几步，或者直接粘贴一段 FEN，就能摆出任意局面，查看最佳着法、当前局势和前三条候选变化——复盘“当时到底哪步走歪了”的好去处。",
+      },
+    },
+    {
+      title: { en: "Copy and share", zh: "拷贝" },
+      body: {
+        en: "Copy the position (FEN), the whole game (PGN) or the best line—whether for serious study or shameless bragging.",
+        zh: "拷贝局面（FEN）、整盘棋（PGN）或最佳变化——正经复盘也好，拿去炫耀也罢。",
+      },
+    },
+    {
+      title: { en: "Light, dark, English, Chinese", zh: "浅色、深色，中文、英文" },
+      body: {
+        en: "Duolingo's light and dark themes both work, whatever the hour. Nextply speaks English and Simplified Chinese, following the language of your Mac.",
+        zh: "Duolingo 的浅色和深色主题都支持，白天黑夜都能下。界面提供英文和简体中文，跟随你的 Mac 系统语言。",
+      },
+    },
+  ],
+  stepsHeading: { en: "Playing against Oscar", zh: "和 Oscar 过招" },
+  steps: [
+    {
+      title: { en: "Start a game", zh: "开一局" },
+      body: {
+        en: "In Safari or Chrome, open duolingo.com/chess and start a game against Oscar. Keep the browser window the same size while you play.",
+        zh: "在 Safari 或 Chrome 里打开 duolingo.com/chess，和 Oscar 开一局。对局期间别调整浏览器窗口的大小。",
+      },
+    },
+    {
+      title: { en: "Choose the window", zh: "选择窗口" },
+      body: {
+        en: "Open Nextply. In the Live tab, click Choose Window… (⌘O) and pick that browser window.",
+        zh: "打开 Nextply，在“实战”里点“选择窗口…”（⌘O），选中刚才那个浏览器窗口。",
+      },
+    },
+    {
+      title: { en: "Draw a box around the board", zh: "框住棋盘" },
+      body: {
+        en: "Drag a box around the whole board. A little margin is fine; cropping off part of the board is not.",
+        zh: "拖出一个框，把整个棋盘框进去。四周多留点边没关系，但别把棋盘切掉一块。",
+      },
+    },
+    {
+      title: { en: "Play", zh: "下棋" },
+      body: {
+        en: "At the start of the game, Nextply learns the pieces and switches to its own copy of the board. On your turn it thinks for about a second, then shows the best move. Follow its advice, or ignore it completely—Nextply keeps up with both sides either way.",
+        zh: "开局时，Nextply 先认清棋子的样子，再切到自己的棋盘。轮到你时，它想一秒左右就给出最佳着法。照着走也行，偏要自己发挥也行——不管怎么下，双方的着法它都跟得上。",
+      },
+    },
+  ],
+  stepsNote: {
+    en: "Nextply assumes you play the side at the bottom of the board. If not, change “I play” in Settings.",
+    zh: "Nextply 默认你执棋盘下方的一方；如果不是，在“设置”里改一下“我执”。",
+  },
+  installHeading: { en: "Install", zh: "安装" },
+  installBody: {
+    en: "With Homebrew, run the command below. Or download the dmg from GitHub, open it and drag Nextply to Applications. The app is signed with a Developer ID and notarised by Apple.",
+    zh: "用 Homebrew 的话，运行下面的命令就行；也可以从 GitHub 下载 dmg，打开后把 Nextply 拖进“应用程序”。App 已用 Developer ID 签名，并通过了 Apple 公证。",
+  },
+  uninstallBody: {
+    en: "Ready to go it alone? Run the command below, or move Nextply from Applications to the Bin.",
+    zh: "想单枪匹马自己下了？运行下面的命令，或者把 Nextply 从“应用程序”移到废纸篓。",
+  },
+  privacyHeading: { en: "What Nextply sees", zh: "Nextply 能看到什么" },
+  privacy: [
+    {
+      en: "Only the window you choose in the system picker, and only as video: no audio, microphone, camera or Photos.",
+      zh: "只有你在系统选择器里选中的那个窗口，而且只看画面：不碰声音、麦克风、摄像头和照片。",
+    },
+    {
+      en: "Frames stay in memory. Only when Nextply loses track of the game—or has to rebuild the position from the board—does it save the last 10 seconds of board images on your Mac to help find out what went wrong. It keeps the last 5 such incidents, at most 50 MB, and you can delete them at any time.",
+      zh: "画面平时只留在内存里。只有在 Nextply 跟丢了棋局，或者需要从棋盘画面重建局面时，它才会把最近 10 秒的棋盘图像保存到你的 Mac 上，方便排查哪里出了错。最多保留最近 5 次，总共不超过 50 MB，你随时可以删掉。",
+    },
+    {
+      en: "It makes no network connections, has no accounts and sends no telemetry. Oscar will never know.",
+      zh: "它不联网，没有账号，也不发送任何使用数据。Oscar 永远不会知道。",
+    },
+  ],
+  finePrintHeading: { en: "The small print", zh: "小字说明" },
+  finePrint: [
+    {
+      en: "Nextply is built for games against Oscar, Duolingo's computer opponent. Please don't use it against real people.",
+      zh: "Nextply 是专门用来和 Duolingo 的电脑对手 Oscar 下棋的。请别拿它对付真人。",
+    },
+    {
+      en: "Nextply is an unofficial project. It is not affiliated with, endorsed by or sponsored by Duolingo. Duolingo is a trademark of Duolingo, Inc.",
+      zh: "Nextply 是非官方项目，与 Duolingo 没有关联，也未获其认可或赞助。Duolingo 是 Duolingo, Inc. 的商标。",
+    },
+    {
+      en: "Nextply is free software under the GNU General Public License, version 3. It includes the Arasan chess engine (via ArasanEmbedded), SwiftChessTools and the mpchess piece set.",
+      zh: "Nextply 是自由软件，采用 GNU 通用公共许可证第 3 版（GPL-3.0），包含 Arasan 国际象棋引擎（通过 ArasanEmbedded）、SwiftChessTools 和 mpchess 棋子图案。",
+    },
+  ],
+  helpHeading: { en: "Help", zh: "帮助" },
+  help: [
+    { text: { en: "Report a problem on GitHub Issues", zh: "在 GitHub Issues 反馈问题" }, href: urls.issues },
+    { text: { en: "Read the full guide in the README", zh: "在 README 查看完整说明" }, href: urls.github },
+  ],
+} satisfies Record<string, unknown>;
+
+/**
+ * 截图，按页面上的顺序；中文页用中文界面的截图。
+ * 两张都是 960×900 点的窗口，按 2 倍屏截取（1920×1800）。截图一排高约 32rem（512px），宽约 546px，按 1 倍和 2 倍屏各出一份。
+ */
+const shots = [
+  {
+    image: { en: liveEn, zh: liveZh },
+    caption: { en: "Live · your move: promote to a queen", zh: "实战 · 轮到你：升变成后" },
+    alt: {
+      en: "Nextply's Live tab following a game. After Oscar played Be6, it suggests gxh8=Q, reports “You're winning” at +19.31, and lists the top three lines alongside the moves played so far.",
+      zh: "Nextply 的“实战”页正在跟进一盘棋：Oscar 刚走了 Be6，Nextply 建议 gxh8=Q，显示“你大优”（+19.04），并列出前三条候选变化和已走的着法。",
+    },
+  },
+  {
+    image: { en: analysisEn, zh: analysisZh },
+    caption: { en: "Analysis · 5. Nxe5, the Légal trap", zh: "分析 · 5. Nxe5，莱加尔陷阱" },
+    alt: {
+      en: "Nextply's Analysis tab after 1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6. The best move for White is Nxe5, shown with an arrow on the board; White is winning at +5.26.",
+      zh: "Nextply 的“分析”页，当前局面为 1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6。白方最佳着法是 Nxe5，棋盘上用箭头标出；白方大优（+5.20）。",
+    },
+  },
+] as const;
+
+/** schema.org SoftwareApplication：告诉搜索引擎这是一个 App、在哪里下载、免费。 */
+const appJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "Nextply",
+  applicationCategory: "GameApplication",
+  operatingSystem: "macOS",
+  url: new URL(isZh ? "/zh/apps/nextply/" : "/apps/nextply/", Astro.site).href,
+  downloadUrl: urls.download,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "GBP" },
+  author: { "@type": "Person", name: "Yiming Ma" },
+};
+---
+
+<BaseLayout locale={locale} path="/apps/nextply/" title="Nextply" description={t(copy.description)}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(appJsonLd)} />
+
+  <article class="app" data-pagefind-body>
+    <!-- 开头：图标、名字、一句话介绍、导语、下载按钮和两个次要链接 -->
+    <div class="column top">
+      <a class="back" href={localePath(locale, "/apps/")} data-pagefind-ignore><span aria-hidden="true">←</span> {appsLabel}</a>
+      <header class="hero">
+        <img class="app-icon" src={icon.src} width="112" height="112" alt="" />
+        <div class="hero-text">
+          <h1>Nextply</h1>
+          <p class="tagline">{t(copy.tagline)}</p>
+        </div>
+      </header>
+
+      <div class="lead">
+        <p>{t(copy.lead)}</p>
+        <p class="name-note">{t(copy.nameNote)}</p>
+      </div>
+
+      <div class="actions">
+        <a class="download" href={urls.download}>{t(copy.download)}</a>
+        <a class="secondary" href="#install">{t(copy.brewLink)}</a>
+        <a class="secondary" href={urls.github}>{t(copy.sourceLink)}</a>
+      </div>
+      <p class="download-note">{t(copy.downloadNote)}</p>
+    </div>
+
+    <!-- 截图：一排横向滚动（宽屏上两张都放得下），宽度放到整个内容区 -->
+    <section class="shots" aria-labelledby="shots-heading">
+      <h2 id="shots-heading" class="visually-hidden">{t(copy.shotsHeading)}</h2>
+      <ul class="shot-row" role="list" tabindex="0" aria-labelledby="shots-heading">
+        {
+          shots.map((shot) => (
+            <li>
+              <figure class="shot">
+                <Image
+                  src={shot.image[locale]}
+                  widths={[546, 1092]}
+                  sizes="546px"
+                  format="webp"
+                  alt={t(shot.alt)}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>{t(shot.caption)}</figcaption>
+              </figure>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="shots-note">{t(copy.shotsNote)}</p>
+    </section>
+
+    <!-- 截图以下的各节，回到正文宽度 -->
+    <div class="column rest">
+      <section aria-labelledby="features-heading">
+        <h2 id="features-heading">{t(copy.featuresHeading)}</h2>
+        <dl class="features">
+          {
+            copy.features.map((feature) => (
+              <div>
+                <dt>{t(feature.title)}</dt>
+                <dd>{t(feature.body)}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </section>
+
+      <section aria-labelledby="steps-heading">
+        <h2 id="steps-heading">{t(copy.stepsHeading)}</h2>
+        <ol class="steps" role="list">
+          {
+            copy.steps.map((step, index) => (
+              <li>
+                <span class="step-number" aria-hidden="true">{index + 1}</span>
+                <div>
+                  <h3>{t(step.title)}</h3>
+                  <p>{t(step.body)}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <p class="section-body note">{t(copy.stepsNote)}</p>
+      </section>
+
+      <section id="install" aria-labelledby="install-heading">
+        <h2 id="install-heading">{t(copy.installHeading)}</h2>
+        <p class="section-body">{t(copy.installBody)}</p>
+        <pre class="command"><code>{brewCommand}</code></pre>
+        <p class="links">
+          <a href={urls.download}>GitHub Releases</a> · <a href={urls.homebrew}>Homebrew</a>
+        </p>
+        <p class="section-body">{t(copy.uninstallBody)}</p>
+        <pre class="command"><code>{uninstallCommand}</code></pre>
+      </section>
+
+      <section aria-labelledby="privacy-heading">
+        <h2 id="privacy-heading">{t(copy.privacyHeading)}</h2>
+        <ul class="rows" role="list">
+          {copy.privacy.map((item) => <li>{t(item)}</li>)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="fine-print-heading">
+        <h2 id="fine-print-heading">{t(copy.finePrintHeading)}</h2>
+        <ul class="rows fine-print" role="list">
+          {copy.finePrint.map((item) => <li>{t(item)}</li>)}
+        </ul>
+      </section>
+
+      <section aria-labelledby="help-heading">
+        <h2 id="help-heading">{t(copy.helpHeading)}</h2>
+        <ul class="help" role="list">
+          {copy.help.map((item) => <li><a href={item.href}>{t(item.text)}</a></li>)}
+        </ul>
+      </section>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  /* 版式与 HomeCall 的产品页相同：正文宽度与 About Me 一致（.column），只有截图一排放宽到整个内容区（.shots）。 */
+  .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-12);
+    padding-top: var(--space-12);
+  }
+
+  @media (min-width: 900px) {
+    .app {
+      padding-top: var(--space-16);
+    }
+  }
+
+  .column {
+    width: 100%;
+    max-width: calc(var(--measure) + 2 * var(--gutter));
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+  }
+
+  .rest {
+    display: grid;
+    gap: var(--space-12);
+  }
+
+  /* —— 标题区 —— */
+  .top {
+    display: grid;
+    gap: var(--space-6);
+  }
+
+  .back {
+    display: inline-flex;
+    gap: var(--space-2);
+    justify-self: start;
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .back:hover {
+    color: var(--text-primary);
+  }
+
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .app-icon {
+    flex: none;
+    width: 5rem;
+    height: 5rem;
+  }
+
+  @media (min-width: 768px) {
+    .app-icon {
+      width: 7rem;
+      height: 7rem;
+    }
+  }
+
+  h1 {
+    font-size: var(--text-3xl);
+    line-height: 1.2;
+  }
+
+  .tagline {
+    margin-top: var(--space-2);
+    color: var(--text-secondary);
+    font-size: var(--text-lg);
+  }
+
+  /* 名字的来历：跟在导语后面，小一号、浅色 */
+  .name-note {
+    margin-top: var(--space-3);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 var(--space-6);
+    border-radius: var(--radius-pill);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease),
+      border-color var(--duration-fast) var(--ease);
+  }
+
+  /* 下载：页面上唯一的实心主按钮，与 HomeCall 的购买按钮同款 */
+  .download {
+    background: var(--text-primary);
+    color: var(--canvas);
+  }
+
+  .download:hover {
+    background: var(--accent);
+    color: var(--canvas);
+  }
+
+  .secondary {
+    border: 1px solid var(--border-subtle);
+    color: var(--text-primary);
+  }
+
+  .secondary:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-subtle);
+    color: var(--text-primary);
+  }
+
+  .download-note {
+    margin-top: calc(var(--space-3) - var(--space-6));
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  /* —— 截图 ——
+   * 放宽到整个内容区，一排横向滚动，滚动时按张对齐。--shot-h 是这一排的高度：桌面最高 32rem，矮窗口不超过窗口高度的 70%，手机 24rem。 */
+  .shots {
+    --shot-h: min(32rem, 70svh);
+    width: 100%;
+    max-width: var(--page-max);
+    margin: 0 auto;
+  }
+
+  @media (max-width: 767.98px) {
+    .shots {
+      --shot-h: 24rem;
+    }
+  }
+
+  .shot-row {
+    display: flex;
+    justify-content: safe center;
+    gap: var(--space-6);
+    padding: 0 var(--gutter) var(--space-4);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--gutter);
+  }
+
+  .shot-row li {
+    flex: none;
+    scroll-snap-align: start;
+  }
+
+  /* 截图是白底的窗口内容（不带窗口阴影）：加圆角和细边框，免得融进浅色底色 */
+  .shot img {
+    width: auto;
+    height: var(--shot-h);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-surface);
+  }
+
+  .shot figcaption {
+    margin-top: var(--space-2);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .shots-note {
+    padding: 0 var(--gutter);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    text-align: center;
+  }
+
+  /* —— 各节 —— */
+  h2 {
+    font-size: var(--text-xl);
+  }
+
+  h3 {
+    font-size: var(--text-base);
+    font-weight: 500;
+  }
+
+  .section-body {
+    margin-top: var(--space-3);
+  }
+
+  .note {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  /* 功能：标题加粗一行，说明在下面；每项之间一条细线 */
+  .features {
+    margin-top: var(--space-3);
+  }
+
+  .features div {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .features dt {
+    font-weight: 500;
+  }
+
+  .features dd {
+    margin-top: var(--space-1);
+    color: var(--text-secondary);
+  }
+
+  /* 和 Oscar 下一局：带序号的四步 */
+  .steps {
+    display: grid;
+    gap: var(--space-6);
+    margin-top: var(--space-6);
+  }
+
+  .steps li {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+
+  .step-number {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-pill);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .steps h3 {
+    line-height: 2rem;
+  }
+
+  .steps p {
+    margin-top: var(--space-1);
+  }
+
+  /* Homebrew 命令：可以横向滚动，不折行，方便整行复制 */
+  .command {
+    margin-top: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    overflow-x: auto;
+    border-radius: var(--radius-control);
+    background: var(--surface-subtle);
+    font-size: var(--text-sm);
+  }
+
+  .links {
+    margin-top: var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  /* 隐私和小字：每条之间一条细线；小字一节字号小一号 */
+  .rows {
+    margin-top: var(--space-3);
+  }
+
+  .rows li {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .fine-print {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+
+  .help {
+    margin-top: var(--space-3);
+  }
+
+  .help li {
+    padding: var(--space-2) 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+</style>

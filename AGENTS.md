@@ -201,6 +201,7 @@
 | `public/fonts/lxgw-bright-gb/` | 切分后的网页字体、`fonts.css` 和许可证；由脚本生成，不要手改 |
 | `src/pages/[...locale]/apps/index.astro` | Apps 栏目页：App 列表写在文件开头的 `apps` 里，新增 App 时加一项 |
 | `src/pages/[...locale]/apps/homecall/`、`src/assets/apps/homecall/` | HomeCall（家音）产品页，以及它的图标和截图（文案出处写在页面文件开头）；隐私政策页 `privacy/` 和支持页 `support/` |
+| `src/pages/[...locale]/apps/nextply/`、`src/assets/apps/nextply/` | Nextply 产品页（文案出处写在页面文件开头），以及它的图标和中英文截图（截图对着自制测试棋盘，不能出现 Duolingo 的画面） |
 | `src/components/apps/HomeCallDoc.astro`、`src/data/homecall/` | HomeCall 隐私政策页和支持页的外壳，以及从原页面原样拆出的中英文正文片段。正文已定稿，要与 App Store 的 App 隐私申报一致：只能整块换成作者给的新原文，不改写、不润色 |
 | `public/cv/` | 作者提供的中英文 CV PDF；覆盖同名文件即可更新 |
 | `public/images/profile.jpg` | 头像：作者提供的照片，裁成 800×800 的正方形；换照片时同样裁成正方形再覆盖 |

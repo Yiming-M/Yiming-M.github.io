@@ -36,6 +36,7 @@
 | `/apps/` | 作者做的 App 列表：每个 App 一条，显示图标、名字、一句话介绍和支持的平台，链接到它的产品页 |
 | `/apps/<slug>/` | 单个 App 的产品页 |
 | `/apps/homecall/` | 作者的 App HomeCall（家音）的产品页（2026-12-10 作者要求加入）：版式沿用阅读页，只有截图一排放宽到整个内容区。隐私政策页和支持页在 `/apps/homecall/privacy/`、`/apps/homecall/support/`（2026-12-10 从 homecall 仓库的 GitHub Pages 迁来，拆成中英文两页，接入本站的语言切换；正文逐字保留原文，只改版式和链接，要与 App Store 的 App 隐私申报一致） |
+| `/apps/nextply/` | 作者的 Mac App Nextply 的产品页（2026-12-14 作者要求加入，语气轻松搞笑）：版式沿用 HomeCall 的产品页。免费开源、不上 App Store，所以没有单独的隐私页和支持页：隐私写在本页，求助链接到 GitHub Issues。截图只用自制测试棋盘，不出现 Duolingo 的画面 |
 
 **不兼容旧网站**：这是推倒重建。旧网站的路由（`/writing/`、`/topics/`、`/cv/`、`/publications/<date>/<slug>/` 以及现有的重定向页）全部删除，不做重定向。
 
