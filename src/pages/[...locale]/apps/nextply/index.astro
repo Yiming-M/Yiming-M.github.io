@@ -12,7 +12,8 @@
  * - 同一仓库的 Docs/Decisions.md：名字的来历（“next ply”，下一个半回合）、作者做它的目的（赢 Oscar）；
  * - 仓库简介（GitHub 的 description）：一句话介绍。
  * “请别拿它对付真人”是作者同意加上的提醒（README 只说它是为和 Oscar 下棋做的）。
- * 文案先由 agent 起草，再经 Gemini 润色（作者要求），最后由 agent 逐句对照上面的出处核对。
+ * 文案先由 agent 起草，经 Gemini 润色后读起来有翻译腔，2026-12-14 按作者要求整页重写：中文按中文的说法直接写，英文另写，
+ * 不用破折号、三连排比和收尾对仗；正文里不说“电脑对手”，玩 Duolingo 的人都知道 Oscar 是谁。
  *
  * 截图：src/assets/apps/nextply/，2026-12-14 用 1.0.2 截的窗口，中英文界面各一套（中文页用中文截图）。
  * 实战截图对着的是仓库里自制的测试棋盘 Fixtures/TestBoard/board.html，不是 Duolingo 的画面：
@@ -50,128 +51,128 @@ const uninstallCommand = "brew uninstall --cask nextply";
 /** 页面文案（中英文） */
 const copy = {
   description: {
-    en: "Nextply is a free Mac app that reads the Duolingo Chess board off your screen and suggests your next move with a local chess engine.",
-    zh: "Nextply 是一个免费的 Mac App：直接读取屏幕上的 Duolingo Chess 棋盘，用本地国际象棋引擎提示你的下一步。",
+    en: "Nextply is a free Mac app that reads the Duolingo Chess board off your screen and suggests your next move, using a chess engine that runs on your Mac.",
+    zh: "Nextply 是一个免费的 Mac App，从屏幕上读出 Duolingo Chess 的棋盘，用本机的国际象棋引擎提示下一步。",
   },
   tagline: {
-    en: "Watches the Duolingo Chess board on your screen and politely suggests your next move, using a local chess engine.",
-    zh: "看着屏幕上的 Duolingo Chess 棋盘，用本地国际象棋引擎替你盘算下一步。",
+    en: "Watches the Duolingo Chess board on your screen and works out your next move, using a chess engine on your Mac.",
+    zh: "盯着屏幕上的 Duolingo Chess 棋盘，用本机的引擎帮你想下一步。",
   },
   lead: {
-    en: "I wanted to beat Oscar, Duolingo's computer chess opponent, so I did the sensible thing and built a Mac app. Nextply watches the board in your browser, and on your turn it shows the best move, how the game stands and the top three lines. You still make every move yourself: Nextply never clicks, types or plays for you. The glory—and the blunders—are all yours.",
-    zh: "我想赢下 Duolingo 的电脑对手 Oscar，于是做了个相当克制的决定：写一个 Mac App。Nextply 盯着浏览器里的棋盘，轮到你时给出最佳着法、当前局势和前三条候选变化。棋还是得你自己走——Nextply 从不替你点击、打字或下棋。赢了算你的，漏着也算你的。",
+    en: "I wanted to beat Oscar, so I wrote a Mac app. A normal person would have learnt some openings. Nextply watches the board in your browser, and when it's your turn it shows the best move, who's ahead and the top three lines. You still move the pieces yourself: Nextply never touches your mouse or keyboard. So if you lose, that one's on you.",
+    zh: "为了赢 Oscar，我写了一个 Mac App。正常人大概会去背开局。Nextply 看着浏览器里的棋盘，轮到你走时，告诉你最好的一步、现在谁占优，还有排前三的几条变化。棋子还得你自己动，它不碰你的鼠标和键盘。所以输了别赖它。",
   },
   nameNote: {
-    en: "The name comes from “next ply”: in chess, a ply is a half-move—one move by one side.",
-    zh: "名字取自国际象棋里的“next ply”（下一个半回合）：一方走一步，就是一个 ply。",
+    en: "The name comes from “next ply”. In chess, a ply is one move by one side, or half a turn.",
+    zh: "名字来自 next ply。ply 是国际象棋的术语，指一方走一步，也就是半个回合。",
   },
   download: { en: "Download for Mac", zh: "下载 Mac 版" },
   brewLink: { en: "Install with Homebrew", zh: "用 Homebrew 安装" },
   sourceLink: { en: "Source code on GitHub", zh: "GitHub 上的源代码" },
   downloadNote: {
     en: "Free and open source. Needs a Mac with Apple silicon and macOS 27 or later.",
-    zh: "免费、开源，需要 Apple 芯片的 Mac 和 macOS 27 或更高版本。",
+    zh: "免费，开源。需要 Apple 芯片的 Mac，系统是 macOS 27 或更新的版本。",
   },
   shotsHeading: { en: "Screenshots", zh: "截图" },
   shotsNote: {
-    en: "In these screenshots, Nextply is watching a home-made test board rather than Duolingo. It calls the other side Oscar anyway.",
-    zh: "截图里 Nextply 盯着的是自制的测试棋盘，不是 Duolingo。不过它照样把对面叫作 Oscar。",
+    en: "In these screenshots Nextply is watching a test board I made, not Duolingo. It still calls the other side Oscar.",
+    zh: "截图里 Nextply 看的不是 Duolingo，是我自己做的测试棋盘。它照样管对面叫 Oscar。",
   },
   featuresHeading: { en: "What it does", zh: "功能" },
   features: [
     {
       title: { en: "Live", zh: "实战" },
       body: {
-        en: "Pick the browser window with Duolingo Chess and draw a box around the board. Nextply recognises the pieces, follows both sides' moves, and on your turn draws the best move as an arrow on its own copy of the board.",
-        zh: "选中 Duolingo Chess 所在的浏览器窗口，框住棋盘。Nextply 认出棋子后，会跟住双方的每一步，轮到你时在自己的棋盘上用箭头标出最佳着法。",
+        en: "Choose the browser window with Duolingo Chess and draw a box around the board. Once Nextply has recognised the pieces, it follows every move by both sides, and on your turn it draws an arrow for the best move on its own copy of the board.",
+        zh: "选中开着 Duolingo Chess 的浏览器窗口，把棋盘框出来。Nextply 认出棋子以后，双方每走一步它都跟着记下，轮到你时在它自己的棋盘上画个箭头，指出最好的一步。",
       },
     },
     {
       title: { en: "Analysis", zh: "分析" },
       body: {
-        en: "Set up any position by playing moves or pasting a FEN, and see the best move, how the position stands and the top three lines. Handy for asking, after the fact, what on earth went wrong.",
-        zh: "自己走几步，或者直接粘贴一段 FEN，就能摆出任意局面，查看最佳着法、当前局势和前三条候选变化——复盘“当时到底哪步走歪了”的好去处。",
+        en: "Set up any position by playing the moves or pasting a FEN, then see the best move, who's ahead and the top three lines. Handy after a loss, for finding the move where it all went wrong.",
+        zh: "自己在棋盘上走，或者粘贴一段 FEN，摆出任何局面，看最好的一步、局势和前三条变化。输了棋想知道是哪一步坏的事，就来这里查。",
       },
     },
     {
-      title: { en: "Copy and share", zh: "拷贝" },
+      title: { en: "Copy", zh: "拷贝" },
       body: {
-        en: "Copy the position (FEN), the whole game (PGN) or the best line—whether for serious study or shameless bragging.",
-        zh: "拷贝局面（FEN）、整盘棋（PGN）或最佳变化——正经复盘也好，拿去炫耀也罢。",
+        en: "Copy the position (FEN), the whole game (PGN) or the best line, for study or for showing off.",
+        zh: "可以拷贝当前局面（FEN）、整盘棋（PGN）或最好的那条变化。拿去复盘，或者拿去炫耀。",
       },
     },
     {
       title: { en: "Light, dark, English, Chinese", zh: "浅色、深色，中文、英文" },
       body: {
-        en: "Duolingo's light and dark themes both work, whatever the hour. Nextply speaks English and Simplified Chinese, following the language of your Mac.",
-        zh: "Duolingo 的浅色和深色主题都支持，白天黑夜都能下。界面提供英文和简体中文，跟随你的 Mac 系统语言。",
+        en: "Works with Duolingo's light and dark themes. Nextply comes in English and Simplified Chinese and follows your Mac's language.",
+        zh: "Duolingo 的浅色和深色主题它都认得。界面有中文和英文，跟着 Mac 的系统语言走。",
       },
     },
   ],
-  stepsHeading: { en: "Playing against Oscar", zh: "和 Oscar 过招" },
+  stepsHeading: { en: "Playing Oscar", zh: "和 Oscar 过招" },
   steps: [
     {
       title: { en: "Start a game", zh: "开一局" },
       body: {
-        en: "In Safari or Chrome, open duolingo.com/chess and start a game against Oscar. Keep the browser window the same size while you play.",
-        zh: "在 Safari 或 Chrome 里打开 duolingo.com/chess，和 Oscar 开一局。对局期间别调整浏览器窗口的大小。",
+        en: "In Safari or Chrome, open duolingo.com/chess and start a game against Oscar. Don't resize the browser window while you play.",
+        zh: "在 Safari 或 Chrome 里打开 duolingo.com/chess，和 Oscar 开一局。下棋时别改浏览器窗口的大小。",
       },
     },
     {
       title: { en: "Choose the window", zh: "选择窗口" },
       body: {
         en: "Open Nextply. In the Live tab, click Choose Window… (⌘O) and pick that browser window.",
-        zh: "打开 Nextply，在“实战”里点“选择窗口…”（⌘O），选中刚才那个浏览器窗口。",
+        zh: "打开 Nextply，在“实战”里点“选择窗口…”（⌘O），选中刚才的浏览器窗口。",
       },
     },
     {
       title: { en: "Draw a box around the board", zh: "框住棋盘" },
       body: {
-        en: "Drag a box around the whole board. A little margin is fine; cropping off part of the board is not.",
-        zh: "拖出一个框，把整个棋盘框进去。四周多留点边没关系，但别把棋盘切掉一块。",
+        en: "Drag a box around the whole board. Too big is fine; cutting off part of the board is not.",
+        zh: "拖一个框把整个棋盘框住。框大一点没关系，但别切掉棋盘的边。",
       },
     },
     {
       title: { en: "Play", zh: "下棋" },
       body: {
-        en: "At the start of the game, Nextply learns the pieces and switches to its own copy of the board. On your turn it thinks for about a second, then shows the best move. Follow its advice, or ignore it completely—Nextply keeps up with both sides either way.",
-        zh: "开局时，Nextply 先认清棋子的样子，再切到自己的棋盘。轮到你时，它想一秒左右就给出最佳着法。照着走也行，偏要自己发挥也行——不管怎么下，双方的着法它都跟得上。",
+        en: "At the start of the game Nextply learns what the pieces look like, then switches to its own copy of the board. On your turn it thinks for about a second and shows the best move. Take it or leave it: Nextply keeps up whatever you play.",
+        zh: "开局时 Nextply 先记住棋子长什么样，然后换成显示它自己的棋盘。轮到你时，它想一秒左右，就给出最好的一步。听不听随你，你走哪步它都跟得上。",
       },
     },
   ],
   stepsNote: {
-    en: "Nextply assumes you play the side at the bottom of the board. If not, change “I play” in Settings.",
-    zh: "Nextply 默认你执棋盘下方的一方；如果不是，在“设置”里改一下“我执”。",
+    en: "Nextply assumes you play the side at the bottom of the board. If you don't, change “I play” in Settings.",
+    zh: "Nextply 默认你执棋盘下方的一方。不是的话，在“设置”里改“我执”。",
   },
   installHeading: { en: "Install", zh: "安装" },
   installBody: {
-    en: "With Homebrew, run the command below. Or download the dmg from GitHub, open it and drag Nextply to Applications. The app is signed with a Developer ID and notarised by Apple.",
-    zh: "用 Homebrew 的话，运行下面的命令就行；也可以从 GitHub 下载 dmg，打开后把 Nextply 拖进“应用程序”。App 已用 Developer ID 签名，并通过了 Apple 公证。",
+    en: "If you have Homebrew, run the command below. Or download the dmg from GitHub, open it and drag Nextply into Applications. The app is signed with a Developer ID and notarised by Apple.",
+    zh: "装了 Homebrew 的话，运行下面这条命令。也可以从 GitHub 下载 dmg，打开后把 Nextply 拖进“应用程序”。App 用 Developer ID 签了名，也通过了 Apple 的公证。",
   },
   uninstallBody: {
-    en: "Ready to go it alone? Run the command below, or move Nextply from Applications to the Bin.",
-    zh: "想单枪匹马自己下了？运行下面的命令，或者把 Nextply 从“应用程序”移到废纸篓。",
+    en: "Going to beat Oscar on your own now? Run the command below, or drag Nextply from Applications to the Bin.",
+    zh: "打算靠自己赢 Oscar 了？运行下面的命令，或者把 Nextply 从“应用程序”拖进废纸篓。",
   },
   privacyHeading: { en: "What Nextply sees", zh: "Nextply 能看到什么" },
   privacy: [
     {
-      en: "Only the window you choose in the system picker, and only as video: no audio, microphone, camera or Photos.",
-      zh: "只有你在系统选择器里选中的那个窗口，而且只看画面：不碰声音、麦克风、摄像头和照片。",
+      en: "Only the window you choose in the system picker, and only its picture. It doesn't record sound or use the microphone, camera or Photos.",
+      zh: "只有你在系统选择器里选的那个窗口，而且只有画面。它不录声音，也不用麦克风、摄像头和照片。",
     },
     {
-      en: "Frames stay in memory. Only when Nextply loses track of the game—or has to rebuild the position from the board—does it save the last 10 seconds of board images on your Mac to help find out what went wrong. It keeps the last 5 such incidents, at most 50 MB, and you can delete them at any time.",
-      zh: "画面平时只留在内存里。只有在 Nextply 跟丢了棋局，或者需要从棋盘画面重建局面时，它才会把最近 10 秒的棋盘图像保存到你的 Mac 上，方便排查哪里出了错。最多保留最近 5 次，总共不超过 50 MB，你随时可以删掉。",
+      en: "Frames stay in memory. Only when Nextply loses track of the game, or has to work out the position again from the board, does it save the last 10 seconds of board images on your Mac, so the problem can be looked into. It keeps the last 5 of these, 50 MB at most, and you can delete them at any time.",
+      zh: "画面平时只放在内存里。只有跟丢了棋局，或者要从棋盘画面重新认出局面时，Nextply 才会把最近 10 秒的棋盘图像存到你的 Mac 上，用来查问题。最多存最近 5 次，加起来不超过 50 MB，随时可以删。",
     },
     {
-      en: "It makes no network connections, has no accounts and sends no telemetry. Oscar will never know.",
-      zh: "它不联网，没有账号，也不发送任何使用数据。Oscar 永远不会知道。",
+      en: "It never goes online, has no accounts and sends no usage data. So Oscar won't find out.",
+      zh: "它不联网，没有账号，也不上传任何使用数据。所以 Oscar 不会知道。",
     },
   ],
   finePrintHeading: { en: "The small print", zh: "小字说明" },
   finePrint: [
     {
-      en: "Nextply is built for games against Oscar, Duolingo's computer opponent. Please don't use it against real people.",
-      zh: "Nextply 是专门用来和 Duolingo 的电脑对手 Oscar 下棋的。请别拿它对付真人。",
+      en: "Nextply is for games against Oscar. Please don't use it against real people.",
+      zh: "Nextply 只拿来跟 Oscar 下。别拿它去对付真人。",
     },
     {
       en: "Nextply is an unofficial project. It is not affiliated with, endorsed by or sponsored by Duolingo. Duolingo is a trademark of Duolingo, Inc.",
